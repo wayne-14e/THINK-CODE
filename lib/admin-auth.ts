@@ -5,7 +5,12 @@ import { NextRequest } from 'next/server';
 import firebaseConfig from '@/firebase-applet-config.json';
 
 export const ADMIN_COOKIE_NAME = 'thinkcode_admin_session';
-const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
+// Admin elevation is intentionally durable: once the passcode is verified, the
+// signed, HttpOnly cookie identifies this account as an admin on this browser.
+// Browsers cap cookie lifetime at 400 days, so refresh the cookie on each
+// session check to keep the elevation alive. Changing ADMIN_PASSCODE rotates
+// the signing secret, which invalidates previously issued cookies.
+const SESSION_TTL_SECONDS = 400 * 24 * 60 * 60; // 400 days
 
 declare global {
   var _thinkcodeAdminSessionSecret: string | undefined;

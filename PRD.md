@@ -54,7 +54,7 @@ The following describes the checked repository, not a production deployment clai
 | Progress | Module completion, trace-passed and solved state, XP, streaks, submission history, and weekly/all-time leaderboard views. |
 | Member profile | Editable display name, optional GitHub/Telegram contact handles, technology stack, tags, badges, progress, solved counts, and completed tracks. Leaderboard member selection opens a public profile modal. |
 | Workshops | Upcoming workshop information, agenda, RSVP/cancel RSVP, external session link, optional replay and supporting materials, topic feedback with a required alternative suggestion, and an archive UI for past workshop resources. |
-| Admin content tools | Passcode-based admin elevation, a composer for problems and workshops (including agenda, replay, and materials), starter-curriculum sync, and manual XP/badge awards to individual members. |
+| Admin content tools | Passcode-based admin elevation that persists for the account on that browser after a valid passcode, a composer for problems and workshops (including agenda, replay, and materials), starter-curriculum sync, and manual XP/badge awards to individual members. |
 | Community and feedback | Telegram, Discord, and feedback-form links render only when the owner configures their public environment variables; unset links are hidden rather than replaced with placeholders. |
 | Visual system | Dark-indigo canvas with electric green as the primary accent and Blurple as the secondary accent. Space Grotesk display headings (all caps), Inter interface/body text, and JetBrains Mono for code and metrics. Compact radii with darker surfaces. Animated GIFs appear full-bleed with rounded corners in the landing hero, trace-check section, and workshop showcase; see `DESIGN.md`. |
 
@@ -101,6 +101,7 @@ The following describes the checked repository, not a production deployment clai
 - Selecting a leaderboard member opens a profile view/modal with username, stack, tags, XP, badges, solved counts by difficulty, and completed tracks.
 - Public member information is limited to the intended profile and ranking details. Account email is never exposed as public profile information.
 - Keep open learner sign-up; admin publishing actions must remain admin-only.
+- After an account enters the valid admin passcode, keep its admin elevation for that account on that browser across sign-outs and later visits. Signing out must not silently demote it to a learner. Re-entering the passcode is required only after the passcode changes or the browser's cookies are cleared.
 
 ### 6.5 XP, badges, referrals, and competitions
 

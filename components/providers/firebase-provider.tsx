@@ -623,16 +623,9 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    // Clear the in-memory flag, but keep the signed admin cookie so the
+    // account stays an admin the next time it signs in on this browser.
     setAdminUnlocked(false);
-    try {
-      await fetch('/api/admin/logout', {
-        method: 'POST',
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        credentials: 'include',
-      });
-    } catch {
-      // Ignore network errors when clearing cookie on sign-out
-    }
     await firebaseSignOut(auth);
   };
 
