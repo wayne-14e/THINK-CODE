@@ -50,7 +50,7 @@ The following describes the checked repository, not a production deployment clai
 | App shell and access | Next.js app with a public landing page and signed-in workspace; Firebase Google/GitHub sign-in; desktop sidebar and compact responsive navigation. |
 | Syllabus | Four seeded tracks—Algorithmic Thinking, Python Internals & Memory, JavaScript Under the Hood, and Competitive Programming Basics—with three modules per track. Modules already contain Markdown theory and link to problems; editorial quality and richer context still need work. |
 | Challenges | Twelve seeded coding problems with difficulty, examples, test cases, XP values, daily designation, and Think-Before-You-Run prompts. |
-| Coding workspace | Monaco editor; Python, JavaScript, and C++; problem description, trace check, editorial, per-problem mentor Q&A, and execution results. Python and JavaScript have browser-worker fallbacks; C++ requires a configured Piston endpoint. |
+| Coding workspace | Monaco editor; Python, JavaScript, and C++; member starter skeletons with pseudocode guidance, an admin-only working-solution reveal, problem description, trace check, editorial, per-problem mentor Q&A, and execution results. Python and JavaScript have browser-worker fallbacks; C++ requires a configured Piston endpoint. |
 | Progress | Module completion, trace-passed and solved state, XP, streaks, submission history, and weekly/all-time leaderboard views. |
 | Member profile | Editable display name, optional GitHub/Telegram contact handles, technology stack, tags, badges, progress, solved counts, and completed tracks. Leaderboard member selection opens a public profile modal. |
 | Workshops | Upcoming workshop information, agenda, RSVP/cancel RSVP, external session link, optional replay and supporting materials, topic feedback with a required alternative suggestion, and an archive UI for past workshop resources. |
@@ -81,6 +81,7 @@ The following describes the checked repository, not a production deployment clai
 - Provide a focused problem-and-editor workspace with visible run/submit outcomes and test feedback.
 - Preserve the current distinction between Python/JavaScript browser-worker fallback and C++'s configured Piston requirement; do not imply all languages work in every deployment.
 - Keep problem statements, examples, constraints, trace explanations, and editorials clear and complete.
+- Start members from skeleton code with pseudocode comments rather than a complete working solution. Keep working solutions in the admin-only `problemSolutions` collection, never in the public problem document, and let admin accounts reveal them from the workspace.
 - Keep the existing per-problem mentor Q&A. It is a focused question-and-answer feature, not a general community chat or replacement for Telegram/Discord.
 
 ### 6.3 Workshops and community

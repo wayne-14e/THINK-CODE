@@ -98,10 +98,26 @@ export interface Problem {
   editorial: string;
   examples: ProblemExample[];
   starterCode: Record<Language, string>;
+  /**
+   * Bumped when the member-facing starter template changes. Older documents
+   * without the current version are treated as legacy full-solution starters.
+   */
+  starterCodeVersion?: number;
   thinkPrompt: ThinkPrompt;
   testCases: TestCase[];
   createdByUid: string;
   createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+/**
+ * Working solution stored in the admin-only `problemSolutions` collection.
+ * Members cannot read this collection through the public problem documents.
+ */
+export interface ProblemSolution {
+  problemId: string;
+  solutionCode: Record<Language, string>;
+  updatedByUid: string;
   updatedAt?: unknown;
 }
 

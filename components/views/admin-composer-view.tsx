@@ -43,6 +43,9 @@ export function AdminComposerView() {
   const [probCppStarter, setProbCppStarter] = useState(
     '#include <iostream>\nusing namespace std;\nint main() {\n    return 0;\n}\n'
   );
+  const [probPySolution, setProbPySolution] = useState('');
+  const [probJsSolution, setProbJsSolution] = useState('');
+  const [probCppSolution, setProbCppSolution] = useState('');
 
   // Think-Before-You-Run State
   const [thinkQuestion, setThinkQuestion] = useState('');
@@ -158,6 +161,10 @@ export function AdminComposerView() {
           explanation: thinkExplanation.trim() || 'Verify invariants before implementing.',
         },
         testCases: testCases.map((tc, idx) => ({ ...tc, id: `tc-${idx + 1}` })),
+      }, {
+        python: probPySolution.trim(),
+        javascript: probJsSolution.trim(),
+        cpp: probCppSolution.trim(),
       });
       setNotice({ ok: true, text: `Published challenge "${probTitle}" (${cleanSlug}).` });
       setProbTitle('');
@@ -604,33 +611,83 @@ export function AdminComposerView() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[var(--surface-border)]">
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('Python starter')}</label>
-              <textarea
-                rows={4}
-                value={probPyStarter}
-                onChange={(e) => setProbPyStarter(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
-              />
+          <div className="pt-4 border-t border-[var(--surface-border)] space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                {t('Member starter templates')}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {t('Members see these skeletons only. Keep the algorithm out of the starter code.')}
+              </p>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('JavaScript starter')}</label>
-              <textarea
-                rows={4}
-                value={probJsStarter}
-                onChange={(e) => setProbJsStarter(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('Python starter')}</label>
+                <textarea
+                  rows={4}
+                  value={probPyStarter}
+                  onChange={(e) => setProbPyStarter(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('JavaScript starter')}</label>
+                <textarea
+                  rows={4}
+                  value={probJsStarter}
+                  onChange={(e) => setProbJsStarter(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('C++ starter')}</label>
+                <textarea
+                  rows={4}
+                  value={probCppStarter}
+                  onChange={(e) => setProbCppStarter(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
+                />
+              </div>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('C++ starter')}</label>
-              <textarea
-                rows={4}
-                value={probCppStarter}
-                onChange={(e) => setProbCppStarter(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
-              />
+          </div>
+
+          <div className="pt-4 border-t border-[var(--surface-border)] space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                {t('Admin solution reveal')}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {t('Stored separately from the starter. Only admins can reveal it in the workspace.')}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('Python solution')}</label>
+                <textarea
+                  rows={5}
+                  value={probPySolution}
+                  onChange={(e) => setProbPySolution(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('JavaScript solution')}</label>
+                <textarea
+                  rows={5}
+                  value={probJsSolution}
+                  onChange={(e) => setProbJsSolution(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono text-[var(--text-tertiary)]">{t('C++ solution')}</label>
+                <textarea
+                  rows={5}
+                  value={probCppSolution}
+                  onChange={(e) => setProbCppSolution(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] text-xs font-mono text-[var(--text-primary)]"
+                />
+              </div>
             </div>
           </div>
 

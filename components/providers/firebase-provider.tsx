@@ -49,6 +49,7 @@ import type {
   Difficulty,
   Language,
   Problem,
+  ProblemSolution,
   PublicProfile,
   Submission,
   SubmissionStatus,
@@ -133,9 +134,13 @@ interface FirebaseContextValue {
     works: boolean,
     suggestion: string
   ) => Promise<void>;
-  saveAdminProblem: (problem: Omit<Problem, 'createdAt' | 'updatedAt' | 'createdByUid'>) => Promise<void>;
+  saveAdminProblem: (
+    problem: Omit<Problem, 'createdAt' | 'updatedAt' | 'createdByUid'>,
+    solutionCode?: Record<Language, string>
+  ) => Promise<void>;
   saveAdminWorkshop: (workshop: Omit<Workshop, 'createdAt' | 'updatedAt'>) => Promise<void>;
   syncStarterCurriculum: () => Promise<void>;
+  getProblemSolution: (problemId: string) => Promise<Record<Language, string> | null>;
   unlockAdmin: (passcode: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
@@ -428,6 +433,25 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
           updatedAt: serverTimestamp(),
         });
       }
+      // Solutions never ship in the member bundle. Fetch the canonical seed
+      // solutions from the admin-only route and persist them separately.
+      let seedSolutions: Record<string, Record<Language, string>> = {};
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch('/api/admin/seed-solutions', {
+          headers: { Authorization: `Bearer ${idToken}` },
+          credentials: 'include',
+        });
+        if (res.ok) {
+          const payload = (await res.json()) as {
+            solutions?: Record<string, Record<Language, string>>;
+          };
+          seedSolutions = payload.solutions ?? {};
+        }
+      } catch {
+        // A stale passcode session only skips solution seeding; problems still sync.
+      }
+
       for (const prob of SEED_PROBLEMS) {
         const probRef = doc(db, 'problems', prob.id);
         const existing = await getDoc(probRef);
@@ -445,13 +469,37 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
             editorial: prob.editorial,
             examples: prob.examples,
             starterCode: prob.starterCode,
+            starterCodeVersion: 2,
             thinkPrompt: prob.thinkPrompt,
             testCases: prob.testCases,
             createdByUid: user.uid,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
+        } else if (existing.data().starterCodeVersion !== 2) {
+          // Legacy documents stored the full working solution as the starter.
+          // Replace it once with the member-facing skeleton.
+          await updateDoc(probRef, {
+            starterCode: prob.starterCode,
+            starterCodeVersion: 2,
+            updatedAt: serverTimestamp(),
+          });
         }
+
+        const solutionCode = seedSolutions[prob.id];
+        if (solutionCode) {
+          const solutionRef = doc(db, 'problemSolutions', prob.id);
+          const solutionSnap = await getDoc(solutionRef);
+          if (!solutionSnap.exists()) {
+            await setDoc(solutionRef, {
+              problemId: prob.id,
+              solutionCode,
+              updatedByUid: user.uid,
+              updatedAt: serverTimestamp(),
+            });
+          }
+        }
+
         const seedComments = SEED_DISCUSSIONS[prob.id] || [];
         for (const comment of seedComments) {
           const cRef = doc(db, 'problems', prob.id, 'discussions', comment.id);
@@ -514,16 +562,29 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     seededOnceRef.current = true;
     void (async () => {
       try {
-        const [probSnap, wsSnap] = await Promise.all([
+        const [probSnap, wsSnap, solutionSnap] = await Promise.all([
           getDocs(collection(db, 'problems')),
           getDocs(collection(db, 'workshops')),
+          getDocs(collection(db, 'problemSolutions')),
         ]);
         const existingProbIds = new Set(probSnap.docs.map((d) => d.id));
+        const existingSolutionIds = new Set(solutionSnap.docs.map((d) => d.id));
         const hasMissingSeed = SEED_PROBLEMS.some((p) => !existingProbIds.has(p.id));
+        const hasLegacyStarter = probSnap.docs.some((docSnap) => {
+          const seed = SEED_PROBLEMS.find((p) => p.id === docSnap.id);
+          return Boolean(seed) && docSnap.data().starterCodeVersion !== 2;
+        });
+        const hasMissingSolution = SEED_PROBLEMS.some((p) => !existingSolutionIds.has(p.id));
         const hasLegacyPastWorkshop = wsSnap.docs.some((d) =>
           ['workshop-05', 'workshop-06', 'workshop-07'].includes(d.id)
         );
-        if (probSnap.empty || hasMissingSeed || hasLegacyPastWorkshop) {
+        if (
+          probSnap.empty ||
+          hasMissingSeed ||
+          hasLegacyStarter ||
+          hasMissingSolution ||
+          hasLegacyPastWorkshop
+        ) {
           await syncStarterCurriculum();
         }
       } catch {
@@ -553,9 +614,19 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
 
   const problems = useMemo(() => {
     if (cloudProblems.length === 0) return SEED_PROBLEMS;
+    const seedById = new Map(SEED_PROBLEMS.map((p) => [p.id, p]));
     const map = new Map<string, Problem>();
     for (const p of SEED_PROBLEMS) map.set(p.id, p);
-    for (const p of cloudProblems) map.set(p.id, p);
+    for (const p of cloudProblems) {
+      const seed = seedById.get(p.id);
+      // Legacy seeded documents still carry the full solution in `starterCode`.
+      // Keep members on the local skeleton until the admin sync migrates the doc.
+      if (seed && p.starterCodeVersion !== 2) {
+        map.set(p.id, { ...p, starterCode: seed.starterCode, starterCodeVersion: 2 });
+      } else {
+        map.set(p.id, p);
+      }
+    }
     return Array.from(map.values());
   }, [cloudProblems]);
 
@@ -1087,50 +1158,54 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   };
 
   const saveAdminProblem = async (
-    problem: Omit<Problem, 'createdAt' | 'updatedAt' | 'createdByUid'>
+    problem: Omit<Problem, 'createdAt' | 'updatedAt' | 'createdByUid'>,
+    solutionCode?: Record<Language, string>
   ) => {
     if (!user || !isAdmin) {
       throw new Error('Admin permissions required.');
     }
     const probRef = doc(db, 'problems', problem.id);
+    const payload = {
+      slug: problem.slug,
+      title: problem.title,
+      difficulty: problem.difficulty,
+      trackSlug: problem.trackSlug,
+      isDaily: problem.isDaily,
+      dailyDate: problem.dailyDate || '',
+      xpReward: problem.xpReward,
+      description: problem.description,
+      constraints: problem.constraints,
+      editorial: problem.editorial,
+      examples: problem.examples,
+      starterCode: problem.starterCode,
+      starterCodeVersion: 2,
+      thinkPrompt: problem.thinkPrompt,
+      testCases: problem.testCases,
+    };
     try {
       const snap = await getDoc(probRef);
       if (snap.exists()) {
-        await updateDoc(probRef, {
-          slug: problem.slug,
-          title: problem.title,
-          difficulty: problem.difficulty,
-          trackSlug: problem.trackSlug,
-          isDaily: problem.isDaily,
-          dailyDate: problem.dailyDate || '',
-          xpReward: problem.xpReward,
-          description: problem.description,
-          constraints: problem.constraints,
-          editorial: problem.editorial,
-          examples: problem.examples,
-          starterCode: problem.starterCode,
-          thinkPrompt: problem.thinkPrompt,
-          testCases: problem.testCases,
-          updatedAt: serverTimestamp(),
-        });
+        await updateDoc(probRef, { ...payload, updatedAt: serverTimestamp() });
       } else {
         await setDoc(probRef, {
-          slug: problem.slug,
-          title: problem.title,
-          difficulty: problem.difficulty,
-          trackSlug: problem.trackSlug,
-          isDaily: problem.isDaily,
-          dailyDate: problem.dailyDate || '',
-          xpReward: problem.xpReward,
-          description: problem.description,
-          constraints: problem.constraints,
-          editorial: problem.editorial,
-          examples: problem.examples,
-          starterCode: problem.starterCode,
-          thinkPrompt: problem.thinkPrompt,
-          testCases: problem.testCases,
+          ...payload,
           createdByUid: user.uid,
           createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+
+      const hasSolution = Boolean(
+        solutionCode &&
+          (['python', 'javascript', 'cpp'] as Language[]).some(
+            (lang) => solutionCode[lang]?.trim().length
+          )
+      );
+      if (hasSolution && solutionCode) {
+        await setDoc(doc(db, 'problemSolutions', problem.id), {
+          problemId: problem.id,
+          solutionCode,
+          updatedByUid: user.uid,
           updatedAt: serverTimestamp(),
         });
       }
@@ -1138,6 +1213,22 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       handleFirestoreError(err, OperationType.WRITE, `problems/${problem.id}`);
     }
   };
+
+  const getProblemSolution = useCallback(
+    async (problemId: string): Promise<Record<Language, string> | null> => {
+      if (!isAdmin) return null;
+      try {
+        const snap = await getDoc(doc(db, 'problemSolutions', problemId));
+        if (!snap.exists()) return null;
+        const data = snap.data() as ProblemSolution;
+        return data.solutionCode ?? null;
+      } catch (err) {
+        handleFirestoreError(err, OperationType.GET, `problemSolutions/${problemId}`);
+        return null;
+      }
+    },
+    [isAdmin]
+  );
 
   const saveAdminWorkshop = async (
     workshop: Omit<Workshop, 'createdAt' | 'updatedAt'>
@@ -1220,6 +1311,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
         saveAdminProblem,
         saveAdminWorkshop,
         syncStarterCurriculum,
+        getProblemSolution,
         unlockAdmin,
       }}
     >

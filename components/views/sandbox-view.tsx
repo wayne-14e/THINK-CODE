@@ -9,6 +9,8 @@ import {
   Brain,
   CheckCircle2,
   Clock,
+  Eye,
+  EyeOff,
   Loader2,
   MessageSquare,
   Pin,
@@ -128,6 +130,7 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
     subscribeDiscussions,
     postDiscussion,
     toggleMentorAnnotation,
+    getProblemSolution,
   } = useFirebase();
   const { t } = useI18n();
   const [splitPct, setSplitPct] = useState<number>(() => {
@@ -168,16 +171,23 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
     if (typeof window === 'undefined') return nextDrafts;
     (['python', 'javascript', 'cpp'] as Language[]).forEach((lang) => {
       try {
-        const saved = window.localStorage.getItem(`thinkcode_draft_${problem.id}_${lang}`);
-        if (saved && saved.trim().length > 0) {
-          nextDrafts[lang] = saved;
-        }
+        // v2 keys deliberately ignore older drafts that may contain the full
+        // solution leaked by the previous seed data.
+        const key = `thinkcode_draft_v2_${problem.id}_${lang}`;
+        const saved = window.localStorage.getItem(key);
+        if (!saved || saved.trim().length === 0) return;
+        nextDrafts[lang] = saved;
       } catch {
         // Keep starter code
       }
     });
     return nextDrafts;
   });
+
+  const [showSolution, setShowSolution] = useState(false);
+  const [solutionByLang, setSolutionByLang] = useState<Record<Language, string> | null>(null);
+  const [solutionLoading, setSolutionLoading] = useState(false);
+  const [solutionError, setSolutionError] = useState<string | null>(null);
 
   // Code Execution state
   const [isRunning, setIsRunning] = useState(false);
@@ -199,7 +209,7 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
     const next = val ?? '';
     setCodeByLang((prev) => ({ ...prev, [language]: next }));
     try {
-      window.localStorage.setItem(`thinkcode_draft_${problem.id}_${language}`, next);
+      window.localStorage.setItem(`thinkcode_draft_v2_${problem.id}_${language}`, next);
     } catch {
       // Ignore
     }
@@ -209,9 +219,34 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
     const starter = problem.starterCode[language];
     setCodeByLang((prev) => ({ ...prev, [language]: starter }));
     try {
-      window.localStorage.removeItem(`thinkcode_draft_${problem.id}_${language}`);
+      window.localStorage.removeItem(`thinkcode_draft_v2_${problem.id}_${language}`);
     } catch {
       // Ignore
+    }
+  };
+
+  const solutionForLanguage = solutionByLang?.[language] ?? '';
+
+  const handleToggleSolution = async () => {
+    if (showSolution) {
+      setShowSolution(false);
+      return;
+    }
+    setShowSolution(true);
+    if (solutionByLang || solutionLoading) return;
+    setSolutionLoading(true);
+    setSolutionError(null);
+    try {
+      const solution = await getProblemSolution(problem.id);
+      if (solution) {
+        setSolutionByLang(solution);
+      } else {
+        setSolutionError(t('No solution stored for this problem yet.'));
+      }
+    } catch {
+      setSolutionError(t('Unable to load the solution.'));
+    } finally {
+      setSolutionLoading(false);
     }
   };
 
@@ -674,6 +709,18 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t('Reset')}</span>
           </button>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => void handleToggleSolution()}
+              aria-pressed={showSolution}
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-[var(--brand-secondary-soft)]/40 bg-[var(--surface-raised)] text-xs text-[var(--brand-secondary-soft)] hover:text-[var(--text-primary)] whitespace-nowrap"
+            >
+              {showSolution ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span>{showSolution ? t('Hide solution') : t('Show solution')}</span>
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -697,6 +744,30 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
           </button>
         </div>
       </div>
+
+      {isAdmin && showSolution && (
+        <div className="shrink-0 border-b border-[var(--surface-border)] bg-[var(--surface-raised)] px-4 py-3 space-y-2 max-h-[45%] overflow-y-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[var(--brand-secondary-soft)]">
+              {t('Admin solution')} · {LANGUAGE_LABELS[language]}
+            </span>
+          </div>
+          {solutionLoading ? (
+            <p className="flex items-center gap-2 text-xs text-[var(--text-tertiary)]">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              {t('Loading solution...')}
+            </p>
+          ) : solutionForLanguage ? (
+            <pre className="rounded-lg border border-[var(--surface-border)] bg-[var(--surface-deep)] p-3 text-xs font-mono text-[var(--text-primary)] overflow-x-auto whitespace-pre-wrap">
+              {solutionForLanguage}
+            </pre>
+          ) : (
+            <p className="text-xs text-[var(--text-tertiary)]">
+              {solutionError || t('No solution stored for this problem yet.')}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Monaco Editor */}
       <div className="flex-1 min-h-[260px] bg-[var(--surface-deep)]">

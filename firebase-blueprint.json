@@ -88,6 +88,7 @@
         "editorial": { "type": "string", "maxLength": 8000 },
         "examples": { "type": "array" },
         "starterCode": { "type": "object" },
+        "starterCodeVersion": { "type": "number" },
         "thinkPrompt": { "type": "object" },
         "testCases": { "type": "array" },
         "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
@@ -95,6 +96,18 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["slug", "title", "difficulty", "trackSlug", "isDaily", "xpReward", "description", "constraints", "editorial", "examples", "starterCode", "thinkPrompt", "testCases", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "ProblemSolution": {
+      "title": "ProblemSolution",
+      "description": "Admin-only working solution for a coding challenge. Stored separately so members can never read it from the public problem document.",
+      "type": "object",
+      "properties": {
+        "problemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "solutionCode": { "type": "object" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["problemId", "solutionCode", "updatedByUid", "updatedAt"]
     },
     "DiscussionComment": {
       "title": "DiscussionComment",

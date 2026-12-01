@@ -220,6 +220,12 @@ const RU: Record<string, string> = {
   'Reset starter code': 'Сбросить стартовый код',
   'Resize problem and editor panels': 'Изменить ширину панелей задачи и редактора',
   Reset: 'Сброс',
+  'Show solution': 'Показать решение',
+  'Hide solution': 'Скрыть решение',
+  'Admin solution': 'Решение администратора',
+  'Loading solution...': 'Загрузка решения...',
+  'Unable to load the solution.': 'Не удалось загрузить решение.',
+  'No solution stored for this problem yet.': 'Для этой задачи пока не сохранено решение.',
   'Run code': 'Запустить код',
   'Running...': 'Выполняется...',
   'Submit solution': 'Отправить решение',
@@ -375,6 +381,15 @@ const RU: Record<string, string> = {
   'Describe the problem, stdin format, and expected stdout format...':
     'Опишите задачу, формат stdin и ожидаемый stdout...',
   'Official Mentor Editorial': 'Официальный разбор ментора',
+  'Member starter templates': 'Стартовые шаблоны для участников',
+  'Members see these skeletons only. Keep the algorithm out of the starter code.':
+    'Участники видят только эти шаблоны. Не добавляйте алгоритм в стартовый код.',
+  'Admin solution reveal': 'Показ решения для администратора',
+  'Stored separately from the starter. Only admins can reveal it in the workspace.':
+    'Хранится отдельно от стартового кода. Показывается только администраторам в рабочей области.',
+  'Python solution': 'Решение на Python',
+  'JavaScript solution': 'Решение на JavaScript',
+  'C++ solution': 'Решение на C++',
   'Explain the key invariant and time/space complexity...':
     'Объясните ключевой инвариант и сложность по времени и памяти...',
   'Think Before You Run Check': 'Проверка «Думай до запуска»',

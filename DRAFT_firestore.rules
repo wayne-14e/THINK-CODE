@@ -121,7 +121,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'slug', 'title', 'difficulty', 'trackSlug', 'isDaily', 'dailyDate',
         'xpReward', 'description', 'constraints', 'editorial', 'examples',
-        'starterCode', 'thinkPrompt', 'testCases', 'createdByUid',
+        'starterCode', 'starterCodeVersion', 'thinkPrompt', 'testCases', 'createdByUid',
         'createdAt', 'updatedAt'
       ]) &&
       data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 64 &&
@@ -137,11 +137,22 @@ service cloud.firestore {
       data.examples is list && data.examples.size() >= 1 && data.examples.size() <= 10 &&
       data.examples[0] is map &&
       data.starterCode is map &&
+      (!('starterCodeVersion' in data) ||
+        (data.starterCodeVersion is int && data.starterCodeVersion >= 1 && data.starterCodeVersion <= 10)) &&
       data.thinkPrompt is map &&
       data.testCases is list && data.testCases.size() >= 1 && data.testCases.size() <= 25 &&
       data.testCases[0] is map &&
       isValidId(data.createdByUid) &&
       data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProblemSolution(data, problemId) {
+      return data.keys().hasAll(['problemId', 'solutionCode', 'updatedByUid', 'updatedAt']) &&
+      data.keys().hasOnly(['problemId', 'solutionCode', 'updatedByUid', 'updatedAt']) &&
+      data.problemId == problemId &&
+      data.solutionCode is map &&
+      isValidId(data.updatedByUid) &&
       data.updatedAt is timestamp;
     }
 
@@ -317,6 +328,17 @@ service cloud.firestore {
           exists(/databases/$(database)/documents/problems/$(incoming().problemId));
         allow update, delete: if false;
       }
+    }
+
+    // Admin-only working solutions. Never readable by members.
+    match /problemSolutions/{problemId} {
+      allow get: if isAdmin() && isValidId(problemId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(problemId) &&
+        isValidProblemSolution(incoming(), problemId) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(problemId);
     }
 
     // Admin directory
