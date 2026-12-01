@@ -100,7 +100,7 @@ export function MemberProfileModal({ profile, tracks, onClose }: MemberProfileMo
                 {profile.nickname}
               </h2>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-                <span className="capitalize">{profile.role}</span>
+                <span className="capitalize">{t(profile.role)}</span>
                 {(profile.role === 'admin' || profile.role === 'mentor') && (
                   <span className="inline-flex items-center gap-1 font-mono text-[var(--accent-cyan)]">
                     <ShieldCheck className="w-3.5 h-3.5" />
@@ -149,11 +149,14 @@ export function MemberProfileModal({ profile, tracks, onClose }: MemberProfileMo
             value={
               <span className="inline-flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-[var(--brand-primary)]" />
-                <span>{profile.currentStreak}d</span>
+                <span>{t('{days}d', { days: profile.currentStreak })}</span>
               </span>
             }
           />
-          <Stat label={t('Longest streak')} value={`${profile.longestStreak}d`} />
+          <Stat
+            label={t('Longest streak')}
+            value={t('{days}d', { days: profile.longestStreak })}
+          />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

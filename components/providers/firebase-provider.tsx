@@ -182,6 +182,34 @@ function cleanStringList(values: string[] | undefined, maxItems = 5): string[] {
   return result;
 }
 
+/**
+ * Map Firebase auth failures to stable UI strings. The English strings double
+ * as translation keys, so the sign-in dialog can localize them and never shows
+ * a raw provider message.
+ */
+function describeAuthError(err: unknown, provider: 'Google' | 'GitHub'): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code?: string }).code ?? '')
+      : '';
+  switch (code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Sign-in was cancelled.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the sign-in popup. Allow popups and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error. Check your connection and try again.';
+    case 'auth/account-exists-with-different-credential':
+      return 'This email is already linked to another sign-in method.';
+    case 'auth/operation-not-allowed':
+    case 'auth/configuration-not-found':
+      return 'GitHub OAuth is not yet enabled in Firebase Console -> Authentication -> Sign-in method. Use Google Sign-In now or enable GitHub in your project console.';
+    default:
+      return provider === 'GitHub' ? 'GitHub sign-in failed.' : 'Google sign-in failed.';
+  }
+}
+
 export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -683,8 +711,8 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithPopup(auth, googleAuthProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
-      setAuthError(msg);
+      console.error('Google sign-in failed:', err);
+      setAuthError(describeAuthError(err, 'Google'));
     }
   };
 
@@ -693,14 +721,8 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithPopup(auth, githubAuthProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'GitHub sign-in failed.';
-      if (msg.includes('operation-not-allowed') || msg.includes('auth/configuration-not-found')) {
-        setAuthError(
-          'GitHub OAuth is not yet enabled in Firebase Console -> Authentication -> Sign-in method. Use Google Sign-In now or enable GitHub in your project console.'
-        );
-      } else {
-        setAuthError(msg);
-      }
+      console.error('GitHub sign-in failed:', err);
+      setAuthError(describeAuthError(err, 'GitHub'));
     }
   };
 
@@ -779,7 +801,8 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       );
       return {
         ok: false,
-        error: `Admin verification is unavailable (HTTP ${res.status}). The server did not return JSON — restart the dev server or redeploy so /api/admin/verify-passcode is served, then try again.`,
+        error:
+          'Admin verification is unavailable. Restart the dev server or redeploy, then try again.',
       };
     }
 

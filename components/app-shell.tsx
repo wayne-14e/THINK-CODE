@@ -115,7 +115,7 @@ export function AppShell({
               className="h-6 w-auto shrink-0"
               priority
             />
-            <span>
+            <span className="hidden min-[380px]:inline">
               THINK<span className="text-[var(--brand-primary)]">{'//'}</span>CODE
             </span>
           </button>
@@ -127,7 +127,9 @@ export function AppShell({
             <>
               <span>
                 {t('Streak')}{' '}
-                <strong className="text-[var(--brand-primary)]">{publicProfile.currentStreak}d</strong>
+                <strong className="text-[var(--brand-primary)]">
+                  {t('{days}d', { days: publicProfile.currentStreak })}
+                </strong>
               </span>
               <span aria-hidden="true" className="text-[var(--surface-border)]">
                 ·
@@ -267,17 +269,17 @@ export function AppShell({
         </aside>
 
         {/* Primary Content Region */}
-        <main className="flex-1 min-w-0 pb-20 lg:pb-8">
+        <main className="flex-1 min-w-0 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8">
           <div className="mx-auto max-w-[1440px] h-full">{children}</div>
         </main>
       </div>
 
-      {/* Mobile Compact Bottom Navigation (<= 15% height, >= 44px targets) */}
+      {/* Mobile Compact Bottom Navigation (>= 44px targets) */}
       <nav
         aria-label={t('Mobile navigation')}
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 border-t border-[var(--surface-border)] bg-[var(--surface-raised)] px-2 flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] border-t border-[var(--surface-border)] bg-[var(--surface-raised)] px-1 flex items-stretch justify-around overflow-hidden"
       >
-        {navItems.slice(0, 5).map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeSection === item.id;
           return (
@@ -286,12 +288,12 @@ export function AppShell({
               type="button"
               onClick={() => onNavigate(item.id)}
               aria-current={active ? 'page' : undefined}
-              className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 px-2 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+              className={`min-h-[44px] min-w-0 flex-1 flex flex-col items-center justify-center gap-0.5 px-0.5 rounded-lg text-[10px] font-medium transition-colors ${
                 active ? 'text-[var(--brand-primary)]' : 'text-[var(--text-secondary)]'
               }`}
             >
-              <Icon className="w-4 h-4" />
-              <span>{item.label}</span>
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="line-clamp-2 text-center leading-[1.1] break-words">{item.label}</span>
             </button>
           );
         })}

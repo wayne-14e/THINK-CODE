@@ -36,12 +36,12 @@ const RU: Record<string, string> = {
   // Shared shell and auth
   'Loading THINK//CODE...': 'Загрузка THINK//CODE...',
   Overview: 'Обзор',
-  Syllabus: 'Программа',
+  Syllabus: 'Учебный план',
   Challenges: 'Задачи',
   Workshops: 'Воркшопы',
   Leaderboard: 'Рейтинг',
   Profile: 'Профиль',
-  Compose: 'Редактор',
+  Compose: 'Публикация',
   Community: 'Сообщество',
   'Sign in': 'Войти',
   'Sign out': 'Выйти',
@@ -65,6 +65,51 @@ const RU: Record<string, string> = {
   'Russian': 'Русский',
   'Switch language': 'Сменить язык',
 
+  // Auth and error states
+  'Google sign-in failed.': 'Не удалось войти через Google.',
+  'GitHub sign-in failed.': 'Не удалось войти через GitHub.',
+  'Sign-in was cancelled.': 'Вход отменён.',
+  'Your browser blocked the sign-in popup. Allow popups and try again.':
+    'Браузер заблокировал окно входа. Разрешите всплывающие окна и попробуйте снова.',
+  'Network error. Check your connection and try again.':
+    'Ошибка сети. Проверьте подключение и попробуйте снова.',
+  'This email is already linked to another sign-in method.':
+    'Этот email уже привязан к другому способу входа.',
+  'GitHub OAuth is not yet enabled in Firebase Console -> Authentication -> Sign-in method. Use Google Sign-In now or enable GitHub in your project console.':
+    'Вход через GitHub ещё не включён в Firebase Console → Authentication → Sign-in method. Пока используйте Google или включите GitHub в консоли проекта.',
+  'Sign-in failed. Please try again.': 'Не удалось войти. Попробуйте снова.',
+  'Sign in before entering the admin passcode.':
+    'Войдите, прежде чем вводить код доступа администратора.',
+  'Your sign-in session could not be refreshed. Sign out, sign in again, and retry the passcode.':
+    'Не удалось обновить сеанс. Выйдите, войдите снова и повторите ввод кода доступа.',
+  'Could not reach the admin verification service. Check your connection and try again.':
+    'Не удалось связаться с сервисом проверки администратора. Проверьте подключение и попробуйте снова.',
+  'Admin verification is unavailable (HTTP {status}). Restart the dev server or redeploy, then try again.':
+    'Проверка администратора недоступна. Перезапустите сервер или выполните деплой и попробуйте снова.',
+  'Admin verification is unavailable. Restart the dev server or redeploy, then try again.':
+    'Проверка администратора недоступна. Перезапустите сервер или выполните деплой и попробуйте снова.',
+  'Admin verification failed on the server. Check the server logs.':
+    'Проверка администратора завершилась ошибкой на сервере. Проверьте логи сервера.',
+  'ADMIN_PASSCODE is not configured in environment secrets yet.':
+    'ADMIN_PASSCODE ещё не задан в секретах окружения.',
+  'Authentication required.': 'Требуется вход.',
+  'Admin access required.': 'Требуются права администратора.',
+  'Untrusted request origin.': 'Недоверенный источник запроса.',
+  'Invalid JSON request body.': 'Некорректное тело JSON-запроса.',
+  'Enter the admin passcode.': 'Введите код доступа администратора.',
+  'Nickname must be at least 2 characters.': 'Имя должно содержать минимум 2 символа.',
+  'Admin permissions required.': 'Требуются права администратора.',
+  'Member profile not found.': 'Профиль участника не найден.',
+  'Sign in to post in the mentor discussion.': 'Войдите, чтобы написать в обсуждении с менторами.',
+  'C++ execution requires a Piston v2 endpoint in PISTON_API_URL. Python and JavaScript run immediately in the local isolated sandbox.':
+    'Для запуска C++ нужен endpoint Piston v2 в PISTON_API_URL. Python и JavaScript работают сразу в локальной изолированной среде.',
+  'An unexpected error occurred.': 'Произошла непредвиденная ошибка.',
+  'Workspace recovery required': 'Требуется восстановление рабочего пространства',
+  'Reload workspace': 'Перезагрузить рабочее пространство',
+  admin: 'Администратор',
+  mentor: 'Ментор',
+  learner: 'Ученик',
+
   // Community links
   'Telegram community': 'Сообщество в Telegram',
   'Discord server': 'Сервер Discord',
@@ -76,20 +121,22 @@ const RU: Record<string, string> = {
 
   // Landing
   'Competitive Programming · Human Mentors': 'Спортивное программирование · Живые менторы',
-  'Think first. Code deeper.': 'Сначала думай. Код — глубже.',
+  'Think deeper. Solve': 'Думай глубже. Решай',
+  smarter: 'умнее',
   'Build algorithmic confidence through deliberate practice, real mentors, and a community that codes together.':
     'Развивайте алгоритмическую уверенность через осознанную практику, живых менторов и сообщество, которое кодит вместе.',
   'Start practicing': 'Начать практику',
   Practice: 'Практика',
   Tracks: 'Треки',
   'Think before you run.': 'Думай до запуска.',
-  'Work through the state before you touch the keyboard.': 'Пройдите состояние вручную, прежде чем трогать клавиатуру.',
+  'Work through the state before you touch the keyboard.':
+    'Проработайте состояние вручную, прежде чем браться за клавиатуру.',
   'Live Trace Check': 'Живая проверка трассировки',
   'Verify trace': 'Проверить трассировку',
   'Trace verified': 'Трассировка верна',
   'Trace it line by line': 'Прогоните построчно',
   'Four core tracks.': 'Четыре основных трека.',
-  '{count} modules': '{count} модулей',
+  '{count} modules': '{count} модуль|{count} модуля|{count} модулей',
   'Live Workshop · {issue} · {date}': 'Живой воркшоп · {issue} · {date}',
   'Live Problem Breakdown': 'Живой разбор задачи',
   'Live problem breakdowns, real mentors, and room for your questions.':
@@ -101,11 +148,11 @@ const RU: Record<string, string> = {
   'See how it works': 'Как это работает',
   'A cat typing code at a desk': 'Кот печатает код за столом',
   'An animated function working through its steps': 'Анимированная функция проходит по шагам',
-  'Paper first': 'Сначала бумага',
+  'Paper first': 'Сначала на бумаге',
   'Learning path': 'Учебный путь',
   'From first principles to competitive programming, one deliberate step at a time.':
     'От основ до спортивного программирования — по одному осознанному шагу.',
-  'Ready to think in code?': 'Готовы думать кодом?',
+  'Ready to think in code?': 'Готовы мыслить кодом?',
   'Join the next workshop, trace your first problem, and build interview-ready habits with people who care.':
     'Присоединяйтесь к следующему воркшопу, разберите первую задачу и готовьтесь к собеседованиям вместе с теми, кому не всё равно.',
   Think: 'Думай',
@@ -129,13 +176,15 @@ const RU: Record<string, string> = {
   Streak: 'Серия',
   Solved: 'Решено',
   Modules: 'Модули',
-  'Open syllabus': 'Открыть программу',
+  'Open syllabus': 'Открыть учебный план',
   'Workshop {issue}': 'Воркшоп {issue}',
   'Your time · {date}': 'Ваше время · {date}',
   'View workshop & RSVP': 'Открыть воркшоп и RSVP',
   'Top Members': 'Лучшие участники',
   Rankings: 'Рейтинг',
   'No ranked members yet.': 'Пока нет участников в рейтинге.',
+  'Read the statement, predict the trace, then implement it in the workspace.':
+    'Прочитайте условие, предскажите трассировку, затем реализуйте решение в рабочем пространстве.',
 
   // Syllabus
   'Track {order}': 'Трек {order}',
@@ -144,9 +193,9 @@ const RU: Record<string, string> = {
   Progress: 'Прогресс',
   '{done}/{total} ({pct}%)': '{done}/{total} ({pct}%)',
   Done: 'Готово',
-  Notes: 'Конспект',
-  'Hide notes': 'Скрыть конспект',
-  'Mark done': 'Отметить готовым',
+  Notes: 'Теория',
+  'Hide notes': 'Скрыть теорию',
+  'Mark done': 'Отметить пройденным',
   Completed: 'Завершено',
   'Saving...': 'Сохранение...',
   Solve: 'Решить',
@@ -169,7 +218,7 @@ const RU: Record<string, string> = {
   'No matching challenges.': 'Нет подходящих задач.',
   Accepted: 'Принято',
   Unsolved: 'Не решено',
-  Daily: 'День',
+  Daily: 'Задача дня',
   Trace: 'Трассировка',
 
   // Sandbox
@@ -207,6 +256,7 @@ const RU: Record<string, string> = {
   'C++ snippet': 'Фрагмент C++',
   'Paste optional short snippet...': 'Вставьте необязательный короткий фрагмент...',
   'Posting...': 'Отправка...',
+  'Unable to post comment.': 'Не удалось отправить комментарий.',
   Post: 'Отправить',
   'No questions posted yet. Start the discussion above.':
     'Вопросов пока нет. Начните обсуждение выше.',
@@ -233,6 +283,8 @@ const RU: Record<string, string> = {
   'Test Output': 'Результат тестов',
   '{passed}/{total} passed': '{passed}/{total} пройдено',
   '{ms} ms': '{ms} мс',
+  '{days}d': '{days} дн.',
+  '{minutes}m': '{minutes} мин',
   Piston: 'Piston',
   'Local JS': 'Локальный JS',
   'Local Python': 'Локальный Python',
@@ -257,7 +309,7 @@ const RU: Record<string, string> = {
 
   // Workshops
   'Live problem breakdowns': 'Живые разборы задач',
-  '{count} going': 'Идут: {count}',
+  '{count} going': 'Идёт {count}|Идут {count}|Идут {count}',
   'Academy time · {date} · {tz}': 'Время академии · {date} · {tz}',
   'Prerequisites:': 'Требования:',
   'Updating...': 'Обновление...',
@@ -269,10 +321,10 @@ const RU: Record<string, string> = {
   'No archived workshops in this track.': 'В этом треке пока нет архивных воркшопов.',
   Slides: 'Слайды',
   Repo: 'Репозиторий',
-  Notebook: 'Ноутбук',
+  Notebook: 'Блокнот',
   Problems: 'Задачи',
   Replay: 'Запись',
-  Agenda: 'План',
+  Agenda: 'Программа',
   Materials: 'Материалы',
   'Does this topic work for you?': 'Вам подходит эта тема?',
   'Yes, works for me': 'Да, мне подходит',
@@ -291,6 +343,7 @@ const RU: Record<string, string> = {
     'Этот стартовый воркшоп ещё не синхронизирован с Firestore. Попросите администратора запустить синхронизацию в редакторе.',
   'Sign in first to RSVP.': 'Сначала войдите, чтобы записаться.',
   'Unable to update RSVP.': 'Не удалось обновить запись.',
+  'Unable to save feedback.': 'Не удалось сохранить отзыв.',
 
   // Leaderboard
   Weekly: 'За неделю',
@@ -310,9 +363,9 @@ const RU: Record<string, string> = {
   'learner account': 'аккаунт ученика',
   'Signed in as {email}': 'Вы вошли как {email}',
   'Current Streak': 'Текущая серия',
-  Longest: 'Лучшая',
-  'Syllabus Completion': 'Завершение программы',
-  'Solved Breakdown': 'Разбивка решённых',
+  Longest: 'Лучшая серия',
+  'Syllabus Completion': 'Прогресс учебного плана',
+  'Solved Breakdown': 'Решённые задачи',
   '{total} total': 'всего {total}',
   Easy: 'Лёгкие',
   Medium: 'Средние',
@@ -329,21 +382,21 @@ const RU: Record<string, string> = {
   'Profile updated.': 'Профиль обновлён.',
   'Unable to save profile.': 'Не удалось сохранить профиль.',
   'Admin access unlocked · Compose tab is active':
-    'Доступ администратора открыт · вкладка редактора активна',
-  'Admin passcode': 'Пароль администратора',
-  'Enter admin passcode': 'Введите пароль администратора',
-  Passcode: 'Пароль',
+    'Доступ администратора открыт · вкладка публикации активна',
+  'Admin passcode': 'Код доступа администратора',
+  'Enter admin passcode': 'Введите код доступа администратора',
+  Passcode: 'Код доступа',
   'Checking...': 'Проверка...',
   Verify: 'Проверить',
   Cancel: 'Отмена',
-  'Admin composer unlocked.': 'Редактор администратора разблокирован.',
-  'Invalid admin passcode.': 'Неверный пароль администратора.',
+  'Admin composer unlocked.': 'Панель администратора разблокирована.',
+  'Invalid admin passcode.': 'Неверный код доступа администратора.',
   'Recent Submissions': 'Последние отправки',
   'No submissions yet.': 'Отправок пока нет.',
   Language: 'Язык',
   Verdict: 'Вердикт',
   Tests: 'Тесты',
-  Runtime: 'Время',
+  Runtime: 'Время, мс',
   Stack: 'Стек',
   Tags: 'Теги',
   Badges: 'Значки',
@@ -357,7 +410,7 @@ const RU: Record<string, string> = {
   'Profile details': 'Данные профиля',
 
   // Admin composer
-  'Admin Composer': 'Редактор администратора',
+  'Admin Composer': 'Панель администратора',
   'Publish challenges and live workshops.': 'Публикация задач и живых воркшопов.',
   'Sync Starter Curriculum': 'Синхронизировать стартовую программу',
   'Syncing...': 'Синхронизация...',
@@ -374,7 +427,7 @@ const RU: Record<string, string> = {
   'Unable to publish workshop.': 'Не удалось опубликовать воркшоп.',
   'Challenge title': 'Название задачи',
   'URL slug (auto-generated if blank)': 'URL slug (создаётся автоматически)',
-  'Syllabus Track': 'Трек программы',
+  'Syllabus Track': 'Трек учебного плана',
   'XP Reward (10 - 500)': 'Награда XP (10–500)',
   'Feature as Daily Challenge': 'Сделать задачей дня',
   'Problem statement (Markdown supported)': 'Условие задачи (поддерживается Markdown)',
@@ -397,6 +450,7 @@ const RU: Record<string, string> = {
   'Short trace snippet...': 'Короткий фрагмент для трассировки...',
   'Explanation shown when verified...': 'Объяснение после проверки...',
   'Test Cases (Sample & Hidden)': 'Тесты (примеры и скрытые)',
+  'Mark option {index} as correct': 'Отметить вариант {index} как верный',
   'Add test case': 'Добавить тест',
   'Stdin input': 'Ввод stdin',
   'Expected stdout': 'Ожидаемый stdout',
@@ -419,7 +473,7 @@ const RU: Record<string, string> = {
   'Colab Notebook URL (optional)': 'Ссылка на Colab (необязательно)',
   'Problem set URL (optional)': 'Ссылка на набор задач (необязательно)',
   'Replay / video URL (optional)': 'Ссылка на запись / видео (необязательно)',
-  'Agenda (one item per line)': 'План (по одному пункту в строке)',
+  'Agenda (one item per line)': 'Программа (по одному пункту в строке)',
   'Feature as the upcoming live session': 'Сделать ближайшей живой сессией',
   'Publish workshop': 'Опубликовать воркшоп',
   'Mentor or Admin permissions are required to publish problems or workshops.':
@@ -457,6 +511,18 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
   );
 }
 
+/**
+ * Russian needs three plural forms. A translated value may provide them as
+ * "one|few|many" and `t` picks the right one when a numeric `count` is passed.
+ */
+function russianPluralIndex(count: number): number {
+  const mod10 = Math.abs(count) % 10;
+  const mod100 = Math.abs(count) % 100;
+  if (mod10 === 1 && mod100 !== 11) return 0;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 1;
+  return 2;
+}
+
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const language = useSyncExternalStore(
     subscribeLanguage,
@@ -479,7 +545,15 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   const t = useCallback(
     (template: string, vars?: Record<string, string | number>) => {
-      const translated = language === 'ru' ? RU[template] ?? template : template;
+      let translated = language === 'ru' ? RU[template] ?? template : template;
+      if (
+        language === 'ru' &&
+        translated.includes('|') &&
+        typeof vars?.count === 'number'
+      ) {
+        const forms = translated.split('|');
+        translated = forms[russianPluralIndex(vars.count)] ?? forms[forms.length - 1];
+      }
       return interpolate(translated, vars);
     },
     [language]

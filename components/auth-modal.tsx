@@ -82,7 +82,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 className="mt-4 flex items-start gap-2.5 rounded-lg border border-[var(--status-error)]/40 bg-[var(--surface-overlay)] p-3 text-xs text-[var(--status-error)]"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{authError}</span>
+                <span>{t(authError)}</span>
               </div>
             )}
 

@@ -117,7 +117,7 @@ export function SyllabusView({ onOpenProblem }: SyllabusViewProps) {
                 <div>
                   <p className="text-xs text-[var(--text-tertiary)]">{t('Reading')}</p>
                   <p className="mt-1 text-lg font-bold text-[var(--text-primary)]">
-                    {trackMinutes}m
+                    {t('{minutes}m', { minutes: trackMinutes })}
                   </p>
                 </div>
               </div>
@@ -167,7 +167,7 @@ export function SyllabusView({ onOpenProblem }: SyllabusViewProps) {
                         <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--text-tertiary)]">
                           <span className="inline-flex items-center gap-1">
                             <Clock className="w-3.5 h-3.5" />
-                            <span>{mod.readingMinutes}m</span>
+                            <span>{t('{minutes}m', { minutes: mod.readingMinutes })}</span>
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>{mod.xpReward} XP</span>

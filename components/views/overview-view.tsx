@@ -199,7 +199,7 @@ export function OverviewView({ onOpenProblem, onNavigate }: OverviewViewProps) {
           <div>
             <p className="text-xs text-[var(--text-tertiary)]">{t('Streak')}</p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--brand-primary)]">
-              {publicProfile?.currentStreak ?? 0}d
+              {t('{days}d', { days: publicProfile?.currentStreak ?? 0 })}
             </p>
           </div>
           <Flame className="w-6 h-6 text-[var(--brand-primary)] shrink-0" />
@@ -341,7 +341,9 @@ export function OverviewView({ onOpenProblem, onNavigate }: OverviewViewProps) {
                       </span>
                     </div>
                     <div className="flex items-center gap-3 font-mono text-xs tabular-nums shrink-0">
-                      <span className="text-[var(--text-secondary)]">{member.currentStreak}d</span>
+                      <span className="text-[var(--text-secondary)]">
+                        {t('{days}d', { days: member.currentStreak })}
+                      </span>
                       <span className="text-[var(--brand-primary)] font-semibold">
                         {member.xp} XP
                       </span>

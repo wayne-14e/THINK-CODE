@@ -132,7 +132,7 @@ export function LeaderboardView() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[var(--surface-border)] text-xs font-medium text-[var(--text-tertiary)] bg-[var(--surface-overlay)]/50">
+              <tr className="border-b border-[var(--surface-border)] text-xs font-medium text-[var(--text-tertiary)] bg-[var(--surface-overlay)]/50 whitespace-nowrap">
                 <th className="py-3 px-4 w-16 font-mono">{t('Rank')}</th>
                 <th className="py-3 px-4">{t('Member')}</th>
                 <th className="py-3 px-4 text-right font-mono">{t('Streak')}</th>
@@ -198,7 +198,7 @@ export function LeaderboardView() {
                       <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-[var(--text-secondary)]">
                         <span className="inline-flex items-center justify-end gap-1">
                           <Flame className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
-                          <span>{member.currentStreak}d</span>
+                          <span>{t('{days}d', { days: member.currentStreak })}</span>
                         </span>
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-[var(--text-secondary)] hidden sm:table-cell">

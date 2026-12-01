@@ -69,7 +69,7 @@ export function LandingView() {
               className="h-6 w-auto shrink-0"
               priority
             />
-            <span>
+            <span className="hidden min-[380px]:inline">
               THINK<span className="text-[var(--brand-primary)]">{'//'}</span>CODE
             </span>
           </a>

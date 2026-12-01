@@ -141,7 +141,7 @@ export function WorkshopsView() {
     try {
       await toggleWorkshopRsvp(upcoming.id, userRsvped);
     } catch (err) {
-      setRsvpMessage(err instanceof Error ? err.message : t('Unable to update RSVP.'));
+      setRsvpMessage(err instanceof Error ? t(err.message) : t('Unable to update RSVP.'));
     } finally {
       setRsvpBusy(false);
     }
@@ -161,7 +161,7 @@ export function WorkshopsView() {
       setFeedbackMessage(t('Feedback saved.'));
     } catch (err) {
       setFeedbackMessage(
-        err instanceof Error ? err.message : t('Unable to save profile.')
+        err instanceof Error ? t(err.message) : t('Unable to save feedback.')
       );
     } finally {
       setFeedbackBusy(false);
@@ -420,7 +420,7 @@ export function WorkshopsView() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-[var(--text-primary)]">{t('Archive')}</h2>
 
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-raised)] w-fit">
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-raised)] w-fit max-w-full">
               <button
                 type="button"
                 onClick={() => setTrackFilter('all')}

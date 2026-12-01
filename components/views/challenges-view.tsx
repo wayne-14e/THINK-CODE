@@ -70,7 +70,7 @@ export function ChallengesView({ onOpenProblem }: ChallengesViewProps) {
           {t('Challenges')}
         </h1>
         <span className="font-mono text-xs text-[var(--text-tertiary)]">
-          Python · JavaScript · C++
+          {t('Python · JavaScript · C++')}
         </span>
       </div>
 
@@ -158,7 +158,7 @@ export function ChallengesView({ onOpenProblem }: ChallengesViewProps) {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[var(--surface-border)] text-xs font-medium text-[var(--text-tertiary)] bg-[var(--surface-overlay)]/50">
+              <tr className="border-b border-[var(--surface-border)] text-xs font-medium text-[var(--text-tertiary)] bg-[var(--surface-overlay)]/50 whitespace-nowrap">
                 <th className="py-3 px-4 w-12">{t('Status')}</th>
                 <th className="py-3 px-4">{t('Challenge')}</th>
                 <th className="py-3 px-4 hidden sm:table-cell">{t('Track')}</th>

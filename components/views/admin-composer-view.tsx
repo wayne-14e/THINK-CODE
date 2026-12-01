@@ -106,10 +106,10 @@ export function AdminComposerView() {
       await syncStarterCurriculum();
       setNotice({
         ok: true,
-        text: 'Starter syllabus tracks, challenges, and workshops synced to Firestore.',
+        text: t('Starter syllabus tracks, challenges, and workshops synced to Firestore.'),
       });
     } catch (err) {
-      setNotice({ ok: false, text: err instanceof Error ? err.message : 'Sync failed.' });
+      setNotice({ ok: false, text: err instanceof Error ? t(err.message) : t('Sync failed.') });
     } finally {
       setSyncing(false);
     }
@@ -124,7 +124,7 @@ export function AdminComposerView() {
       .slice(0, 64);
 
     if (!cleanSlug || cleanSlug.length < 2) {
-      setNotice({ ok: false, text: 'Provide a valid problem title or slug.' });
+      setNotice({ ok: false, text: t('Provide a valid problem title or slug.') });
       return;
     }
 
@@ -166,14 +166,20 @@ export function AdminComposerView() {
         javascript: probJsSolution.trim(),
         cpp: probCppSolution.trim(),
       });
-      setNotice({ ok: true, text: `Published challenge "${probTitle}" (${cleanSlug}).` });
+      setNotice({
+        ok: true,
+        text: t('Published challenge "{title}" ({slug}).', {
+          title: probTitle,
+          slug: cleanSlug,
+        }),
+      });
       setProbTitle('');
       setProbSlug('');
       setProbDescription('');
     } catch (err) {
       setNotice({
         ok: false,
-        text: err instanceof Error ? err.message : 'Unable to save problem.',
+        text: err instanceof Error ? t(err.message) : t('Unable to save problem.'),
       });
     } finally {
       setSaving(false);
@@ -209,13 +215,19 @@ export function AdminComposerView() {
           .map((item) => item.trim())
           .filter(Boolean),
       });
-      setNotice({ ok: true, text: `Published Workshop ${wsIssue}: "${wsTitle}".` });
+      setNotice({
+        ok: true,
+        text: t('Published Workshop {issue}: "{title}".', {
+          issue: wsIssue,
+          title: wsTitle,
+        }),
+      });
       setWsTitle('');
       setWsSummary('');
     } catch (err) {
       setNotice({
         ok: false,
-        text: err instanceof Error ? err.message : 'Unable to publish workshop.',
+        text: err instanceof Error ? t(err.message) : t('Unable to publish workshop.'),
       });
     } finally {
       setSaving(false);
@@ -244,7 +256,7 @@ export function AdminComposerView() {
     } catch (err) {
       setNotice({
         ok: false,
-        text: err instanceof Error ? err.message : t('Unable to award member.'),
+        text: err instanceof Error ? t(err.message) : t('Unable to award member.'),
       });
     } finally {
       setAwardBusy(false);
@@ -261,10 +273,10 @@ export function AdminComposerView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
-            Admin Composer
+            {t('Admin Composer')}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            Publish challenges and live workshops.
+            {t('Publish challenges and live workshops.')}
           </p>
         </div>
 
@@ -275,26 +287,26 @@ export function AdminComposerView() {
           className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border border-[var(--surface-border)] bg-[var(--surface-raised)] text-[var(--text-primary)] hover:border-[var(--text-tertiary)] whitespace-nowrap shrink-0"
         >
           <Database className="w-4 h-4 text-[var(--brand-primary)]" />
-          <span>{syncing ? 'Syncing...' : 'Sync Starter Curriculum'}</span>
+          <span>{syncing ? t('Syncing...') : t('Sync Starter Curriculum')}</span>
         </button>
       </div>
 
-      <div className="flex items-center gap-1 p-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-raised)] w-fit">
+      <div className="flex items-center gap-1 p-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-raised)] w-fit max-w-full overflow-x-auto">
         <button
           type="button"
           onClick={() => setTab('problem')}
-          className={`min-h-[34px] px-4 py-1.5 rounded-md text-xs font-medium transition-colors ${
+          className={`min-h-[34px] px-4 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
             tab === 'problem'
               ? 'bg-[var(--brand-primary)] text-[var(--brand-ink)] font-semibold'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
-          Problem Composer
+          {t('Problem Composer')}
         </button>
         <button
           type="button"
           onClick={() => setTab('workshop')}
-          className={`min-h-[34px] px-4 py-1.5 rounded-md text-xs font-medium transition-colors ${
+          className={`min-h-[34px] px-4 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
             tab === 'workshop'
               ? 'bg-[var(--brand-primary)] text-[var(--brand-ink)] font-semibold'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -305,7 +317,7 @@ export function AdminComposerView() {
         <button
           type="button"
           onClick={() => setTab('award')}
-          className={`min-h-[34px] px-4 py-1.5 rounded-md text-xs font-medium transition-colors ${
+          className={`min-h-[34px] px-4 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
             tab === 'award'
               ? 'bg-[var(--brand-primary)] text-[var(--brand-ink)] font-semibold'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -341,7 +353,7 @@ export function AdminComposerView() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="p-title" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Challenge title
+                {t('Challenge title')}
               </label>
               <input
                 id="p-title"
@@ -356,7 +368,7 @@ export function AdminComposerView() {
 
             <div className="space-y-1.5">
               <label htmlFor="p-slug" className="block text-xs font-medium text-[var(--text-secondary)]">
-                URL slug (auto-generated if blank)
+                {t('URL slug (auto-generated if blank)')}
               </label>
               <input
                 id="p-slug"
@@ -369,7 +381,7 @@ export function AdminComposerView() {
 
             <div className="space-y-1.5">
               <label htmlFor="p-diff" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Difficulty
+                {t('Difficulty')}
               </label>
               <select
                 id="p-diff"
@@ -385,7 +397,7 @@ export function AdminComposerView() {
 
             <div className="space-y-1.5">
               <label htmlFor="p-track" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Syllabus Track
+                {t('Syllabus Track')}
               </label>
               <select
                 id="p-track"
@@ -403,7 +415,7 @@ export function AdminComposerView() {
 
             <div className="space-y-1.5">
               <label htmlFor="p-xp" className="block text-xs font-medium text-[var(--text-secondary)]">
-                XP Reward (10 - 500)
+                {t('XP Reward (10 - 500)')}
               </label>
               <input
                 id="p-xp"
@@ -431,7 +443,7 @@ export function AdminComposerView() {
 
           <div className="space-y-1.5">
             <label htmlFor="p-desc" className="block text-xs font-medium text-[var(--text-secondary)]">
-              Problem statement (Markdown supported)
+              {t('Problem statement (Markdown supported)')}
             </label>
             <textarea
               id="p-desc"
@@ -448,7 +460,7 @@ export function AdminComposerView() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="p-constraints" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Constraints
+                {t('Constraints')}
               </label>
               <textarea
                 id="p-constraints"
@@ -461,7 +473,7 @@ export function AdminComposerView() {
 
             <div className="space-y-1.5">
               <label htmlFor="p-editorial" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Official Mentor Editorial
+                {t('Official Mentor Editorial')}
               </label>
               <textarea
                 id="p-editorial"
@@ -477,7 +489,7 @@ export function AdminComposerView() {
           {/* Think-Before-You-Run Builder */}
           <div className="pt-4 border-t border-[var(--surface-border)] space-y-4">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Think Before You Run Check
+              {t('Think Before You Run Check')}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <input
@@ -512,7 +524,7 @@ export function AdminComposerView() {
                     name="correctThinkOpt"
                     checked={thinkCorrectIndex === idx}
                     onChange={() => setThinkCorrectIndex(idx)}
-                    aria-label={`Mark option ${idx + 1} as correct`}
+                    aria-label={t('Mark option {index} as correct', { index: idx + 1 })}
                   />
                   <input
                     type="text"
@@ -540,7 +552,7 @@ export function AdminComposerView() {
           <div className="pt-4 border-t border-[var(--surface-border)] space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                Test Cases (Sample & Hidden)
+                {t('Test Cases (Sample & Hidden)')}
               </h2>
               <button
                 type="button"
@@ -696,7 +708,7 @@ export function AdminComposerView() {
             disabled={saving}
             className="min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--brand-primary)] text-[var(--brand-ink)] hover:bg-[var(--brand-primary-hover)] disabled:opacity-50 transition-colors"
           >
-            {saving ? 'Publishing...' : 'Publish challenge'}
+            {saving ? t('Publishing...') : t('Publish challenge')}
           </button>
         </form>
       ) : tab === 'workshop' ? (
@@ -707,7 +719,7 @@ export function AdminComposerView() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="w-issue" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Issue number
+                {t('Issue number')}
               </label>
               <input
                 id="w-issue"
@@ -719,7 +731,7 @@ export function AdminComposerView() {
             </div>
             <div className="md:col-span-2 space-y-1.5">
               <label htmlFor="w-title" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Workshop title
+                {t('Workshop title')}
               </label>
               <input
                 id="w-title"
@@ -735,7 +747,7 @@ export function AdminComposerView() {
 
           <div className="space-y-1.5">
             <label htmlFor="w-summary" className="block text-xs font-medium text-[var(--text-secondary)]">
-              Summary
+              {t('Summary')}
             </label>
             <textarea
               id="w-summary"
@@ -751,7 +763,7 @@ export function AdminComposerView() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="w-track" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Track
+                {t('Track')}
               </label>
               <select
                 id="w-track"
@@ -768,7 +780,7 @@ export function AdminComposerView() {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="w-iso" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Start time (ISO UTC)
+                {t('Start time (ISO UTC)')}
               </label>
               <input
                 id="w-iso"
@@ -780,7 +792,7 @@ export function AdminComposerView() {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="w-tz" className="block text-xs font-medium text-[var(--text-secondary)]">
-                Academy timezone label
+                {t('Academy timezone label')}
               </label>
               <input
                 id="w-tz"

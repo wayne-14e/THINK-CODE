@@ -18,6 +18,12 @@ import { getBadgeDefinition } from '@/lib/badges';
 
 const MAX_PROFILE_ITEMS = 5;
 
+const LANGUAGE_LABELS: Record<string, string> = {
+  python: 'Python',
+  javascript: 'JavaScript',
+  cpp: 'C++',
+};
+
 function parseListInput(value: string): string[] {
   return value
     .split(',')
@@ -103,7 +109,7 @@ export function ProfileView() {
     } catch (err) {
       setStatusMsg({
         ok: false,
-        text: err instanceof Error ? err.message : t('Unable to save profile.'),
+        text: err instanceof Error ? t(err.message) : t('Unable to save profile.'),
       });
     } finally {
       setSaving(false);
@@ -130,18 +136,18 @@ export function ProfileView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-6 font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 font-mono tabular-nums">
           <div>
             <p className="text-xs text-[var(--text-tertiary)]">{t('Current Streak')}</p>
             <p className="text-xl font-bold text-[var(--brand-primary)] inline-flex items-center gap-1.5">
               <Flame className="w-4 h-4" />
-              <span>{publicProfile.currentStreak}d</span>
+              <span>{t('{days}d', { days: publicProfile.currentStreak })}</span>
             </p>
           </div>
           <div>
             <p className="text-xs text-[var(--text-tertiary)]">{t('Longest')}</p>
             <p className="text-xl font-bold text-[var(--text-primary)]">
-              {publicProfile.longestStreak}d
+              {t('{days}d', { days: publicProfile.longestStreak })}
             </p>
           </div>
           <div>
@@ -438,7 +444,7 @@ export function ProfileView() {
                     } else {
                       setPasscodeNotice({
                         ok: false,
-                        text: result.error || t('Invalid admin passcode.'),
+                        text: result.error ? t(result.error) : t('Invalid admin passcode.'),
                       });
                     }
                   })();
@@ -512,7 +518,7 @@ export function ProfileView() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--surface-border)] text-xs text-[var(--text-tertiary)]">
+                  <tr className="border-b border-[var(--surface-border)] text-xs text-[var(--text-tertiary)] whitespace-nowrap">
                     <th className="py-2.5 pr-4">{t('Challenge')}</th>
                     <th className="py-2.5 px-3">{t('Language')}</th>
                     <th className="py-2.5 px-3">{t('Verdict')}</th>
@@ -527,7 +533,7 @@ export function ProfileView() {
                         {sub.problemTitle}
                       </td>
                       <td className="py-2 px-3 font-mono text-xs text-[var(--text-secondary)]">
-                        {sub.language}
+                        {LANGUAGE_LABELS[sub.language] ?? sub.language}
                       </td>
                       <td className="py-2 px-3 text-xs">
                         <span
@@ -540,14 +546,14 @@ export function ProfileView() {
                           }`}
                         >
                           {sub.status === 'Accepted' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                          <span>{sub.status}</span>
+                          <span>{t(sub.status)}</span>
                         </span>
                       </td>
                       <td className="py-2 pl-3 text-right font-mono text-xs tabular-nums text-[var(--text-secondary)]">
                         {sub.passedCount}/{sub.totalCount}
                       </td>
                       <td className="py-2 pl-3 text-right font-mono text-xs tabular-nums text-[var(--text-tertiary)]">
-                        {sub.runtimeMs} ms
+                        {t('{ms} ms', { ms: sub.runtimeMs })}
                       </td>
                     </tr>
                   ))}

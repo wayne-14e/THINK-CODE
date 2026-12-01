@@ -115,7 +115,7 @@ function StatusBadge({ status }: { status: SubmissionStatus | 'Running' }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--status-error)]">
       <XCircle className="w-4 h-4" />
-      <span>{status}</span>
+      <span>{t(status)}</span>
     </span>
   );
 }
@@ -333,7 +333,7 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
           if (syncedToCloud) {
             setSaveMessage(
               xpAwarded > 0
-                ? `Saved submission (+${xpAwarded} XP awarded).`
+                ? t('Saved submission (+{xp} XP awarded).', { xp: xpAwarded })
                 : t('Submission recorded to your profile history.')
             );
           } else {
@@ -379,7 +379,7 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
       setCommentCode('');
       setCommentLang('none');
     } catch (err) {
-      setCommentError(err instanceof Error ? err.message : t('Unable to post comment.'));
+      setCommentError(err instanceof Error ? t(err.message) : t('Unable to post comment.'));
     } finally {
       setPostingComment(false);
     }
@@ -832,7 +832,7 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
       {execSummary?.message && (
         <div className="flex items-start gap-2 rounded-lg border border-[var(--status-warning)]/40 bg-[var(--surface-deep)] p-3 text-xs text-[var(--status-warning)]">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{execSummary.message}</span>
+          <span>{t(execSummary.message)}</span>
         </div>
       )}
 
@@ -912,7 +912,7 @@ export function SandboxView({ problem, onBack }: SandboxViewProps) {
   );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-3.5rem)] min-h-[600px]">
+    <div className="flex flex-col h-[calc(100dvh-3.5rem-5rem-env(safe-area-inset-bottom))] min-h-[420px] lg:h-[calc(100vh-3.5rem)] lg:min-h-[600px]">
       {/* Workspace Header Strip */}
       <div className="px-4 py-3 border-b border-[var(--surface-border)] bg-[var(--surface-raised)] flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
