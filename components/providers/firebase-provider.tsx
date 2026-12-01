@@ -366,9 +366,20 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
           if (!cancelled) setAdminUnlocked(false);
           return;
         }
-        const data = (await res.json()) as { isAdmin?: boolean };
+        const rawBody = await res.text();
+        let data: { isAdmin?: boolean } | null = null;
+        try {
+          data = rawBody ? (JSON.parse(rawBody) as { isAdmin?: boolean }) : null;
+        } catch {
+          data = null;
+        }
+        if (!data) {
+          console.warn(
+            `Admin session check: /api/admin/session returned a non-JSON response (HTTP ${res.status}). Restart the dev server or redeploy so the API route is served.`
+          );
+        }
         if (!cancelled) {
-          setAdminUnlocked(Boolean(data.isAdmin));
+          setAdminUnlocked(Boolean(data?.isAdmin));
         }
       } catch {
         if (!cancelled) setAdminUnlocked(false);
@@ -704,9 +715,25 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     if (!user) {
       return { ok: false, error: 'Sign in before entering the admin passcode.' };
     }
+
+    // A token refresh can fail when the browser is offline or the Firebase token
+    // endpoint is blocked. That rejects with the browser's raw JSON.parse
+    // message, so keep it separate and show something actionable.
+    let idToken: string;
     try {
-      const idToken = await user.getIdToken();
-      const res = await fetch('/api/admin/verify-passcode', {
+      idToken = await user.getIdToken();
+    } catch (err) {
+      console.error('Admin unlock: could not refresh the Firebase session token', err);
+      return {
+        ok: false,
+        error:
+          'Your sign-in session could not be refreshed. Sign out, sign in again, and retry the passcode.',
+      };
+    }
+
+    let res: Response;
+    try {
+      res = await fetch('/api/admin/verify-passcode', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -716,36 +743,69 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
         credentials: 'include',
         body: JSON.stringify({ passcode }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        return { ok: false, error: data.error || 'Invalid admin passcode.' };
-      }
-
-      setAdminUnlocked(true);
-
-      // Best-effort Firestore admin record sync when permitted by security rules
-      try {
-        await setDoc(doc(db, 'admins', user.uid), {
-          uid: user.uid,
-          email: user.email || `${user.uid}@thinkcode.local`,
-          role: 'admin',
-          grantedAt: serverTimestamp(),
-        });
-        await updateDoc(doc(db, 'publicProfiles', user.uid), {
-          role: 'admin',
-          updatedAt: serverTimestamp(),
-        });
-      } catch {
-        // Non-bootstrap accounts keep session-verified UI elevation
-      }
-
-      return { ok: true };
     } catch (err) {
+      console.error('Admin unlock: verification request failed', err);
       return {
         ok: false,
-        error: err instanceof Error ? err.message : 'Unable to verify admin passcode.',
+        error: 'Could not reach the admin verification service. Check your connection and try again.',
       };
     }
+
+    // Read the body as text before parsing. When the API route is not being
+    // served (stale dev server, static hosting, proxy error page) the response
+    // is HTML, and calling res.json() directly throws the browser's opaque
+    // "JSON.parse: unexpected character..." message instead of the real cause.
+    let rawBody = '';
+    try {
+      rawBody = await res.text();
+    } catch {
+      rawBody = '';
+    }
+
+    let data: { ok?: boolean; error?: string } | null = null;
+    try {
+      const parsed = rawBody ? JSON.parse(rawBody) : null;
+      data = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch {
+      data = null;
+    }
+
+    if (!data) {
+      console.error(
+        `Admin unlock: /api/admin/verify-passcode returned a non-JSON response (HTTP ${res.status}, ${
+          res.headers.get('content-type') || 'unknown content type'
+        })`,
+        rawBody.slice(0, 300)
+      );
+      return {
+        ok: false,
+        error: `Admin verification is unavailable (HTTP ${res.status}). The server did not return JSON — restart the dev server or redeploy so /api/admin/verify-passcode is served, then try again.`,
+      };
+    }
+
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.error || 'Invalid admin passcode.' };
+    }
+
+    setAdminUnlocked(true);
+
+    // Best-effort Firestore admin record sync when permitted by security rules
+    try {
+      await setDoc(doc(db, 'admins', user.uid), {
+        uid: user.uid,
+        email: user.email || `${user.uid}@thinkcode.local`,
+        role: 'admin',
+        grantedAt: serverTimestamp(),
+      });
+      await updateDoc(doc(db, 'publicProfiles', user.uid), {
+        role: 'admin',
+        updatedAt: serverTimestamp(),
+      });
+    } catch {
+      // Non-bootstrap accounts keep session-verified UI elevation
+    }
+
+    return { ok: true };
   };
 
   const updateProfileDetails = async (data: {
