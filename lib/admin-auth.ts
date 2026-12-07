@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { NextRequest } from 'next/server';
 import firebaseConfig from '@/firebase-applet-config.json';
 
@@ -27,11 +28,41 @@ function getSigningSecret(): string {
   return global._thinkcodeAdminSessionSecret;
 }
 
-function getFirebaseAdminAuth() {
-  const app = getApps().length
+function getFirebaseAdminApp() {
+  return getApps().length
     ? getApp()
     : initializeApp({ projectId: firebaseConfig.projectId });
-  return getAuth(app);
+}
+
+function getFirebaseAdminAuth() {
+  return getAuth(getFirebaseAdminApp());
+}
+
+/**
+ * Persist the passcode-verified account in the `admins` collection with the
+ * Admin SDK. Client writes to `admins/*` are restricted to existing admins, so
+ * without this step a newly elevated admin can open the admin UI but every
+ * Firestore write is rejected by the security rules.
+ */
+export async function grantFirestoreAdmin(
+  uid: string,
+  email: string | null | undefined
+): Promise<void> {
+  const store = getFirestore(getFirebaseAdminApp(), firebaseConfig.firestoreDatabaseId);
+  const adminRef = store.collection('admins').doc(uid);
+  const existing = await adminRef.get();
+  if (existing.exists && existing.get('role') === 'admin') {
+    return;
+  }
+  await adminRef.set(
+    {
+      uid,
+      email: email && email.length >= 3 ? email.slice(0, 160) : `${uid}@thinkcode.local`,
+      role: 'admin',
+      grantedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
 }
 
 export async function verifyBearerFirebaseUser(req: NextRequest) {

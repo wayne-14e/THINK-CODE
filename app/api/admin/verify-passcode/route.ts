@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   buildAdminCookieHeader,
   createAdminSessionCookieValue,
+  grantFirestoreAdmin,
   isTrustedMutationRequest,
   verifyBearerFirebaseUser,
   verifyConfiguredPasscode,
@@ -46,6 +47,19 @@ export async function POST(req: NextRequest) {
 
     if (!check.valid) {
       return NextResponse.json({ ok: false, error: 'Invalid admin passcode.' }, { status: 403 });
+    }
+
+    // The browser cookie elevates the UI, but Firestore rules check the
+    // `admins/{uid}` document. Persist that record server-side so a newly
+    // elevated admin can actually write content instead of only seeing the UI.
+    try {
+      await grantFirestoreAdmin(decodedUser.uid, decodedUser.email);
+    } catch (err) {
+      console.error('Admin passcode verified but the admin record could not be saved:', err);
+      return NextResponse.json(
+        { ok: false, error: 'Admin access could not be saved. Check the server logs and try again.' },
+        { status: 500 }
+      );
     }
 
     const cookieVal = createAdminSessionCookieValue(decodedUser.uid);
