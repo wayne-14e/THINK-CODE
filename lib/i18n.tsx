@@ -65,6 +65,19 @@ const RU: Record<string, string> = {
   'Russian': 'Русский',
   'Switch language': 'Сменить язык',
 
+  // Seasonal New Year effects
+  'Snow on': 'Снег вкл.',
+  'Snow off': 'Снег выкл.',
+  'Snow is off because your device prefers reduced motion.':
+    'Снег отключён: на устройстве включено уменьшение движения.',
+  'Snow is on. Turn New Year effects off.':
+    'Снег включён. Отключить новогодние эффекты.',
+  'Snow is off. Turn New Year effects on.':
+    'Снег отключён. Включить новогодние эффекты.',
+  'Snowball deployed': 'Снежок запущен',
+  'No algorithms were harmed. Back to thinking.':
+    'Ни один алгоритм не пострадал. Возвращаемся к размышлениям.',
+
   // Auth and error states
   'Google sign-in failed.': 'Не удалось войти через Google.',
   'GitHub sign-in failed.': 'Не удалось войти через GitHub.',

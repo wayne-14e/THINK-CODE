@@ -18,6 +18,7 @@ import { useFirebase } from './providers/firebase-provider';
 import { AuthModal } from './auth-modal';
 import { CommunityLinks } from './community-links';
 import { LanguageToggle } from './language-toggle';
+import { SantaHat } from './santa-hat';
 import { useI18n } from '@/lib/i18n';
 
 export type NavSection =
@@ -103,18 +104,22 @@ export function AppShell({
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
+            data-brand-logo
             onClick={() => onNavigate('overview')}
             className="inline-flex items-center gap-2.5 font-mono text-base font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--accent-cyan)] focus-visible:outline-offset-2 rounded"
           >
-            <Image
-              src="/assets/logo.svg"
-              alt={t('Brand logo')}
-              width={36}
-              height={22}
-              referrerPolicy="no-referrer"
-              className="h-6 w-auto shrink-0"
-              priority
-            />
+            <span className="relative inline-flex shrink-0">
+              <Image
+                src="/assets/logo.svg"
+                alt={t('Brand logo')}
+                width={36}
+                height={22}
+                referrerPolicy="no-referrer"
+                className="h-6 w-auto shrink-0"
+                priority
+              />
+              <SantaHat className="-right-1.5 -top-2 h-4 w-6 rotate-[10deg]" />
+            </span>
             <span className="hidden min-[380px]:inline">
               THINK<span className="text-[var(--brand-primary)]">{'//'}</span>CODE
             </span>

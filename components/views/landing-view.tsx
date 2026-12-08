@@ -9,6 +9,7 @@ import { useIsClient } from '@/hooks/use-is-client';
 import { AuthModal } from '../auth-modal';
 import { CommunityLinks } from '../community-links';
 import { LanguageToggle } from '../language-toggle';
+import { SantaHat } from '../santa-hat';
 import { useI18n } from '@/lib/i18n';
 
 const TRACK_ACCENTS = ['ambient-card--green', 'ambient-card--blurple'] as const;
@@ -58,17 +59,21 @@ export function LandingView() {
         <div className="mx-auto max-w-[1280px] h-full flex items-center justify-between gap-8">
           <a
             href="#top"
+            data-brand-logo
             className="inline-flex items-center gap-2.5 font-mono text-base font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 rounded"
           >
-            <Image
-              src="/assets/logo.svg"
-              alt={t('Brand logo')}
-              width={36}
-              height={22}
-              referrerPolicy="no-referrer"
-              className="h-6 w-auto shrink-0"
-              priority
-            />
+            <span className="relative inline-flex shrink-0">
+              <Image
+                src="/assets/logo.svg"
+                alt={t('Brand logo')}
+                width={36}
+                height={22}
+                referrerPolicy="no-referrer"
+                className="h-6 w-auto shrink-0"
+                priority
+              />
+              <SantaHat className="-right-1.5 -top-2 h-4 w-6 rotate-[10deg]" />
+            </span>
             <span className="hidden min-[380px]:inline">
               THINK<span className="text-[var(--brand-primary)]">{'//'}</span>CODE
             </span>

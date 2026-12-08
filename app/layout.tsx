@@ -4,6 +4,7 @@ import './globals.css';
 import { FirebaseProvider } from '@/components/providers/firebase-provider';
 import { I18nProvider } from '@/lib/i18n';
 import { AcademyErrorBoundary } from '@/components/error-boundary';
+import { NewYearEffects } from '@/components/new-year-effects';
 
 // Keep a font manifest in the standalone build without relying on network font downloads.
 const buildFallback = localFont({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AcademyErrorBoundary>
           <I18nProvider>
             <FirebaseProvider>{children}</FirebaseProvider>
+            <NewYearEffects />
           </I18nProvider>
         </AcademyErrorBoundary>
       </body>

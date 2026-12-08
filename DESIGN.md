@@ -243,6 +243,16 @@ The Tailwind radius scale is remapped in `app/globals.css`. Use `rounded-lg` for
 - Card hover: 2px lift plus an accent-tinted glow; no bounce.
 - Respect `prefers-reduced-motion`: stop the mesh and marquee, remove hover lift.
 
+### Seasonal New Year layer
+
+- A fixed, `pointer-events-none` snow canvas drifts over the whole app. It stays below modals (`z-50`) and never blocks input.
+- A capped-DPR canvas draws a short snowflake trail behind the mouse pointer; clicks emit a small snow puff. Trails are mouse-only, and puffs are throttled to roughly one per 140ms.
+- The brand mark wears a small red-and-white Santa hat (`--holiday-red`) while the layer is enabled.
+- Clicking the brand mark three times within 3.5s fires a one-per-session snowball burst and a short status toast.
+- A persistent Snow on/off pill sits above the mobile tab bar and in the lower-right on desktop. The choice is stored locally.
+- Snow density scales by viewport (45 / 80 / 125 flakes), particle counts are capped, and every animated effect (snow, trail, puffs, snowball) is disabled under `prefers-reduced-motion` even if the toggle is on. The static hat may remain.
+- Keep these as the only seasonal ornaments; do not add floating characters, sounds, or full-screen filters.
+
 ## Do's and don'ts
 
 ### Do

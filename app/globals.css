@@ -46,6 +46,10 @@
   --status-error: #ff5c5c;
   --status-info: var(--brand-secondary-soft);
 
+  /* Seasonal ornament only (Santa hat). Never used for UI status. */
+  --holiday-red: #e5484d;
+  --holiday-red-shade: #b92f38;
+
   color-scheme: dark;
 }
 
@@ -272,6 +276,21 @@
   }
 }
 
+.new-year-toast {
+  animation: new-year-toast-in 220ms ease-out;
+}
+
+@keyframes new-year-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-stage::before,
   .marquee-track {
@@ -280,6 +299,10 @@
 
   .ambient-card:hover {
     transform: none;
+  }
+
+  .new-year-toast {
+    animation: none;
   }
 }
 

@@ -57,6 +57,7 @@ The following describes the checked repository, not a production deployment clai
 | Admin content tools | Passcode-based admin elevation that persists for the account on that browser after a valid passcode, a composer for problems, a workshop publisher with an edit/delete list for existing sessions, starter-curriculum sync, and manual XP/badge awards to individual members. |
 | Community and feedback | Telegram, Discord, and feedback-form links render only when the owner configures their public environment variables; unset links are hidden rather than replaced with placeholders. |
 | Visual system | Dark-indigo canvas with electric green as the primary accent and Blurple as the secondary accent. Space Grotesk display headings (all caps), Inter interface/body text, and JetBrains Mono for code and metrics. Compact radii with darker surfaces. Animated GIFs appear full-bleed with rounded corners in the landing hero, trace-check section, and workshop showcase; see `DESIGN.md`. |
+| Seasonal effects | An optional New Year layer adds falling snow, a snowflake cursor trail, click snow puffs, a Santa hat on the brand mark, and a one-per-session logo-click snowball. A persistent Snow on/off control stores the member's choice; effects are disabled when the device requests reduced motion. |
 
 ### Known implementation gaps
 
