@@ -193,6 +193,15 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "nickname", "works", "suggestion", "updatedAt"]
+    },
+    "WorkshopTombstone": {
+      "title": "WorkshopTombstone",
+      "description": "Marker for a workshop an admin permanently deleted, so seeded sessions are not restored.",
+      "type": "object",
+      "properties": {
+        "deletedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deletedAt"]
     }
   },
   "firestore": {
@@ -235,6 +244,10 @@
     "/workshops/{workshopId}/topicFeedback/{uid}": {
       "schema": { "$ref": "#/entities/WorkshopTopicFeedback" },
       "description": "Member topic feedback and alternative suggestions per workshop."
+    },
+    "/workshopTombstones/{workshopId}": {
+      "schema": { "$ref": "#/entities/WorkshopTombstone" },
+      "description": "Admin deletion markers that keep removed workshops from being re-seeded."
     }
   }
 }

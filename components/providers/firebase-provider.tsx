@@ -28,6 +28,7 @@ import {
   setDoc,
   updateDoc,
   limit,
+  where,
 } from 'firebase/firestore';
 import {
   OperationType,
@@ -139,6 +140,7 @@ interface FirebaseContextValue {
     solutionCode?: Record<Language, string>
   ) => Promise<void>;
   saveAdminWorkshop: (workshop: Omit<Workshop, 'createdAt' | 'updatedAt'>) => Promise<void>;
+  deleteAdminWorkshop: (workshopId: string) => Promise<void>;
   syncStarterCurriculum: () => Promise<void>;
   getProblemSolution: (problemId: string) => Promise<Record<Language, string> | null>;
   unlockAdmin: (passcode: string) => Promise<{ ok: boolean; error?: string }>;
@@ -222,6 +224,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [cloudTracks, setCloudTracks] = useState<Track[]>([]);
   const [cloudProblems, setCloudProblems] = useState<Problem[]>([]);
   const [cloudWorkshops, setCloudWorkshops] = useState<Workshop[]>([]);
+  const [deletedWorkshopIds, setDeletedWorkshopIds] = useState<Set<string>>(new Set());
   const [cloudProfiles, setCloudProfiles] = useState<PublicProfile[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const seededOnceRef = useRef(false);
@@ -348,11 +351,22 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       }
     );
 
+    const unsubWorkshopTombstones = onSnapshot(
+      collection(db, 'workshopTombstones'),
+      (snap) => {
+        setDeletedWorkshopIds(new Set(snap.docs.map((d) => d.id)));
+      },
+      (err) => {
+        console.warn('Workshop tombstones read fallback:', err.message);
+      }
+    );
+
     return () => {
       unsubTracks();
       unsubProblems();
       unsubWorkshops();
       unsubLeaderboard();
+      unsubWorkshopTombstones();
     };
   }, []);
 
@@ -561,7 +575,16 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
           }
         }
       }
+      let deletedWorkshopIds = new Set<string>();
+      try {
+        const tombstoneSnap = await getDocs(collection(db, 'workshopTombstones'));
+        deletedWorkshopIds = new Set(tombstoneSnap.docs.map((d) => d.id));
+      } catch (tombstoneErr) {
+        // Without marker access, sync still seeds missing workshops.
+        console.warn('Workshop tombstone lookup skipped:', tombstoneErr);
+      }
       for (const ws of SEED_WORKSHOPS) {
+        if (deletedWorkshopIds.has(ws.id)) continue;
         const wsRef = doc(db, 'workshops', ws.id);
         const existing = await getDoc(wsRef);
         if (!existing.exists()) {
@@ -672,17 +695,18 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const workshops = useMemo(() => {
     const map = new Map<string, Workshop>();
     for (const w of SEED_WORKSHOPS) {
-      if (w.isUpcoming) map.set(w.id, w);
+      if (w.isUpcoming && !deletedWorkshopIds.has(w.id)) map.set(w.id, w);
     }
     // Include archived workshops too; the workshop view separates upcoming
     // sessions from the archive instead of hiding past sessions entirely.
-    for (const w of cloudWorkshops) {
+    const visibleCloudWorkshops = cloudWorkshops.filter((w) => !deletedWorkshopIds.has(w.id));
+    for (const w of visibleCloudWorkshops) {
       map.set(w.id, w);
     }
     // If an admin has published a newer upcoming session, keep the seeded
     // session in the archive instead of showing two "upcoming" cards.
-    const cloudIds = new Set(cloudWorkshops.map((w) => w.id));
-    const hasCloudUpcoming = cloudWorkshops.some((w) => w.isUpcoming);
+    const cloudIds = new Set(visibleCloudWorkshops.map((w) => w.id));
+    const hasCloudUpcoming = visibleCloudWorkshops.some((w) => w.isUpcoming);
     if (hasCloudUpcoming) {
       for (const [id, w] of map) {
         if (!cloudIds.has(id) && w.isUpcoming) {
@@ -698,7 +722,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       }
       return Number(b.issueNumber) - Number(a.issueNumber);
     });
-  }, [cloudWorkshops]);
+  }, [cloudWorkshops, deletedWorkshopIds]);
 
   const leaderboard = useMemo(() => {
     return cloudProfiles
@@ -1320,42 +1344,75 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       throw new Error('Admin permissions required.');
     }
     const wsRef = doc(db, 'workshops', workshop.id);
+    const payload = {
+      issueNumber: workshop.issueNumber,
+      title: workshop.title,
+      summary: workshop.summary,
+      trackSlug: workshop.trackSlug,
+      startsAtIso: workshop.startsAtIso,
+      academyTimezone: workshop.academyTimezone,
+      prerequisites: workshop.prerequisites,
+      locationUrl: workshop.locationUrl,
+      isUpcoming: workshop.isUpcoming,
+      agenda: workshop.agenda || [],
+      resources: workshop.resources,
+    };
     try {
+      // Re-creating a workshop that was previously deleted clears its marker.
+      // Cleanup is best effort so saving still works before the marker rules
+      // are deployed or if the marker was removed elsewhere.
+      try {
+        await deleteDoc(doc(db, 'workshopTombstones', workshop.id));
+      } catch (cleanupErr) {
+        console.warn('Workshop tombstone cleanup skipped:', cleanupErr);
+      }
       const snap = await getDoc(wsRef);
       if (snap.exists()) {
-        await updateDoc(wsRef, {
-          issueNumber: workshop.issueNumber,
-          title: workshop.title,
-          summary: workshop.summary,
-          trackSlug: workshop.trackSlug,
-          startsAtIso: workshop.startsAtIso,
-          academyTimezone: workshop.academyTimezone,
-          prerequisites: workshop.prerequisites,
-          locationUrl: workshop.locationUrl,
-          isUpcoming: workshop.isUpcoming,
-          agenda: workshop.agenda || [],
-          resources: workshop.resources,
-          updatedAt: serverTimestamp(),
-        });
+        await updateDoc(wsRef, { ...payload, updatedAt: serverTimestamp() });
       } else {
         await setDoc(wsRef, {
-          issueNumber: workshop.issueNumber,
-          title: workshop.title,
-          summary: workshop.summary,
-          trackSlug: workshop.trackSlug,
-          startsAtIso: workshop.startsAtIso,
-          academyTimezone: workshop.academyTimezone,
-          prerequisites: workshop.prerequisites,
-          locationUrl: workshop.locationUrl,
-          isUpcoming: workshop.isUpcoming,
-          agenda: workshop.agenda || [],
-          resources: workshop.resources,
+          ...payload,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
       }
+
+      // Keep a single featured upcoming session.
+      if (workshop.isUpcoming) {
+        const upcomingSnap = await getDocs(
+          query(collection(db, 'workshops'), where('isUpcoming', '==', true))
+        );
+        await Promise.all(
+          upcomingSnap.docs
+            .filter((docSnap) => docSnap.id !== workshop.id)
+            .map((docSnap) =>
+              updateDoc(docSnap.ref, { isUpcoming: false, updatedAt: serverTimestamp() })
+            )
+        );
+      }
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, `workshops/${workshop.id}`);
+    }
+  };
+
+  const deleteAdminWorkshop = async (workshopId: string) => {
+    if (!user || !isAdmin) {
+      throw new Error('Admin permissions required.');
+    }
+    try {
+      // Firestore does not cascade deletes, so clear attendee data explicitly.
+      for (const subcollection of ['rsvps', 'topicFeedback']) {
+        const snap = await getDocs(collection(db, 'workshops', workshopId, subcollection));
+        await Promise.all(snap.docs.map((docSnap) => deleteDoc(docSnap.ref)));
+      }
+      await deleteDoc(doc(db, 'workshops', workshopId));
+      const tombstoneRef = doc(db, 'workshopTombstones', workshopId);
+      const tombstoneSnap = await getDoc(tombstoneRef);
+      if (!tombstoneSnap.exists()) {
+        await setDoc(tombstoneRef, { deletedAt: serverTimestamp() });
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, `workshops/${workshopId}`);
     }
   };
 
@@ -1393,6 +1450,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
         submitWorkshopTopicFeedback,
         saveAdminProblem,
         saveAdminWorkshop,
+        deleteAdminWorkshop,
         syncStarterCurriculum,
         getProblemSolution,
         unlockAdmin,

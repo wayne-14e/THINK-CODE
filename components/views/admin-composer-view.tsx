@@ -1,24 +1,36 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Database, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Database, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useFirebase } from '../providers/firebase-provider';
 import { useI18n } from '@/lib/i18n';
 import { BADGE_CATALOG } from '@/lib/badges';
-import type { Difficulty, Language, TestCase } from '@/lib/types';
+import type { Difficulty, Language, TestCase, Workshop } from '@/lib/types';
+
+function formatWorkshopDate(iso: string, locale: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date);
+}
 
 export function AdminComposerView() {
   const {
     isAdmin,
     tracks,
+    workshops,
     leaderboard,
     saveAdminProblem,
     saveAdminWorkshop,
+    deleteAdminWorkshop,
     awardMember,
     syncStarterCurriculum,
   } = useFirebase();
-  const { t, language } = useI18n();
+  const { t, language, locale } = useI18n();
 
   const [tab, setTab] = useState<'problem' | 'workshop' | 'award'>('problem');
   const [syncing, setSyncing] = useState(false);
@@ -77,6 +89,9 @@ export function AdminComposerView() {
   const [wsProblemSet, setWsProblemSet] = useState('');
   const [wsReplay, setWsReplay] = useState('');
   const [wsAgenda, setWsAgenda] = useState('');
+  const [editingWorkshopId, setEditingWorkshopId] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deletingWorkshopId, setDeletingWorkshopId] = useState<string | null>(null);
 
   // Member Awards State
   const [awardUid, setAwardUid] = useState('');
@@ -186,15 +201,97 @@ export function AdminComposerView() {
     }
   };
 
+  const resetWorkshopForm = () => {
+    setWsIssue('09');
+    setWsTitle('');
+    setWsSummary('');
+    setWsTrack(tracks[0]?.slug || 'algorithmic-thinking');
+    setWsStartsAt('2026-12-06T16:00:00.000Z');
+    setWsTimezone('21:00 UTC+5');
+    setWsPrereq('');
+    setWsLocation('');
+    setWsUpcoming(true);
+    setWsSlides('');
+    setWsRepo('');
+    setWsNotebook('');
+    setWsProblemSet('');
+    setWsReplay('');
+    setWsAgenda('');
+    setEditingWorkshopId(null);
+    setPendingDeleteId(null);
+  };
+
+  const loadWorkshopForEdit = (ws: Workshop) => {
+    setEditingWorkshopId(ws.id);
+    setPendingDeleteId(null);
+    setWsIssue(ws.issueNumber);
+    setWsTitle(ws.title);
+    setWsSummary(ws.summary);
+    setWsTrack(ws.trackSlug);
+    setWsStartsAt(ws.startsAtIso);
+    setWsTimezone(ws.academyTimezone);
+    setWsPrereq(ws.prerequisites);
+    setWsLocation(ws.locationUrl);
+    setWsUpcoming(ws.isUpcoming);
+    setWsSlides(ws.resources.slidesUrl || '');
+    setWsRepo(ws.resources.repoUrl || '');
+    setWsNotebook(ws.resources.notebookUrl || '');
+    setWsProblemSet(ws.resources.problemSetUrl || '');
+    setWsReplay(ws.resources.replayUrl || '');
+    setWsAgenda((ws.agenda || []).join('\n'));
+    setNotice(null);
+  };
+
+  const handleDeleteWorkshop = async (ws: Workshop) => {
+    if (pendingDeleteId !== ws.id) {
+      setPendingDeleteId(ws.id);
+      return;
+    }
+    setPendingDeleteId(null);
+    setDeletingWorkshopId(ws.id);
+    setNotice(null);
+    try {
+      await deleteAdminWorkshop(ws.id);
+      if (editingWorkshopId === ws.id) resetWorkshopForm();
+      setNotice({
+        ok: true,
+        text: t('Deleted workshop {issue}: "{title}".', {
+          issue: ws.issueNumber,
+          title: ws.title,
+        }),
+      });
+    } catch (err) {
+      setNotice({
+        ok: false,
+        text: err instanceof Error ? t(err.message) : t('Unable to delete workshop.'),
+      });
+    } finally {
+      setDeletingWorkshopId(null);
+    }
+  };
+
   const handleCreateWorkshop = async (e: React.FormEvent) => {
     e.preventDefault();
-    const id = `workshop-${wsIssue.trim().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const issueNumber = wsIssue.trim();
+    const id =
+      editingWorkshopId ||
+      `workshop-${issueNumber.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    if (!editingWorkshopId && workshops.some((ws) => ws.id === id)) {
+      setNotice({
+        ok: false,
+        text: t(
+          'Workshop issue {issue} already exists. Load it from Manage workshops to edit it.',
+          { issue: issueNumber }
+        ),
+      });
+      return;
+    }
     setSaving(true);
     setNotice(null);
     try {
       await saveAdminWorkshop({
         id,
-        issueNumber: wsIssue.trim(),
+        issueNumber,
         title: wsTitle.trim(),
         summary: wsSummary.trim(),
         trackSlug: wsTrack,
@@ -217,13 +314,17 @@ export function AdminComposerView() {
       });
       setNotice({
         ok: true,
-        text: t('Published Workshop {issue}: "{title}".', {
-          issue: wsIssue,
-          title: wsTitle,
-        }),
+        text: editingWorkshopId
+          ? t('Updated workshop {issue}: "{title}".', {
+              issue: issueNumber,
+              title: wsTitle,
+            })
+          : t('Published Workshop {issue}: "{title}".', {
+              issue: issueNumber,
+              title: wsTitle,
+            }),
       });
-      setWsTitle('');
-      setWsSummary('');
+      resetWorkshopForm();
     } catch (err) {
       setNotice({
         ok: false,
@@ -712,11 +813,110 @@ export function AdminComposerView() {
           </button>
         </form>
       ) : tab === 'workshop' ? (
-        <form
-          onSubmit={(e) => void handleCreateWorkshop(e)}
-          className="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-6 space-y-5"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="space-y-5">
+          <section className="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  {t('Manage workshops')}
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {t('Load a session into the form to edit it, or delete it permanently.')}
+                </p>
+              </div>
+              <span className="font-mono text-xs text-[var(--text-tertiary)]">
+                {t('{count} total', { count: workshops.length })}
+              </span>
+            </div>
+            {workshops.length === 0 ? (
+              <p className="text-sm text-[var(--text-secondary)]">{t('No workshops yet.')}</p>
+            ) : (
+              <ul className="divide-y divide-[var(--surface-border)]">
+                {workshops.map((ws) => {
+                  const busy = deletingWorkshopId === ws.id;
+                  const confirming = pendingDeleteId === ws.id;
+                  return (
+                    <li
+                      key={ws.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[var(--text-primary)] truncate">
+                          <span className="font-mono text-[var(--accent-cyan)]">
+                            #{ws.issueNumber}
+                          </span>{' '}
+                          {ws.title}
+                        </p>
+                        <p className="text-xs text-[var(--text-tertiary)]">
+                          {formatWorkshopDate(ws.startsAtIso, locale)} ·{' '}
+                          {ws.isUpcoming ? t('Upcoming') : t('Archived')} · {ws.id}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {confirming && (
+                          <span className="text-xs text-[var(--status-error)]">
+                            {t('Delete permanently?')}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => loadWorkshopForEdit(ws)}
+                          className="min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border border-[var(--surface-border)] bg-[var(--surface-overlay)] text-[var(--text-primary)] hover:border-[var(--text-tertiary)] transition-colors"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>{t('Edit')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleDeleteWorkshop(ws)}
+                          aria-label={t('Delete workshop {issue}', { issue: ws.issueNumber })}
+                          className={`min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
+                            confirming
+                              ? 'border-[var(--status-error)]/60 bg-[var(--status-error)]/10 text-[var(--status-error)]'
+                              : 'border-[var(--surface-border)] bg-[var(--surface-overlay)] text-[var(--text-secondary)] hover:text-[var(--status-error)]'
+                          }`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>
+                            {busy
+                              ? t('Deleting...')
+                              : confirming
+                                ? t('Confirm delete')
+                                : t('Delete')}
+                          </span>
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <form
+            onSubmit={(e) => void handleCreateWorkshop(e)}
+            className="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-raised)] p-6 space-y-5"
+          >
+            {editingWorkshopId && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--brand-primary)]/40 bg-[var(--brand-primary)]/10 px-4 py-3">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {t(
+                    'Editing "{title}". Saving keeps the document ID {id} even if the issue number changes.',
+                    { title: wsTitle || editingWorkshopId, id: editingWorkshopId }
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={resetWorkshopForm}
+                  className="min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border border-[var(--surface-border)] bg-[var(--surface-overlay)] text-[var(--text-primary)] hover:border-[var(--text-tertiary)] transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>{t('Cancel editing')}</span>
+                </button>
+              </div>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="w-issue" className="block text-xs font-medium text-[var(--text-secondary)]">
                 {t('Issue number')}
@@ -891,10 +1091,15 @@ export function AdminComposerView() {
               disabled={saving}
               className="min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--brand-primary)] text-[var(--brand-ink)] hover:bg-[var(--brand-primary-hover)] disabled:opacity-50 transition-colors"
             >
-              {saving ? t('Publishing...') : t('Publish workshop')}
+              {saving
+                ? t('Saving...')
+                : editingWorkshopId
+                  ? t('Save workshop changes')
+                  : t('Publish workshop')}
             </button>
           </div>
         </form>
+        </div>
       ) : (
         <form
           onSubmit={(e) => void handleAwardMember(e)}

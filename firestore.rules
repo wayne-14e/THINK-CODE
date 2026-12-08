@@ -452,6 +452,17 @@ service cloud.firestore {
       }
     }
 
+    // Deleted-workshop markers prevent an admin-deleted starter session from
+    // being restored by the local seed or a later curriculum sync.
+    match /workshopTombstones/{workshopId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(workshopId) &&
+        incoming().keys().hasOnly(['deletedAt']) &&
+        incoming().deletedAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(workshopId);
+    }
+
     // Workshops & RSVPs
     match /workshops/{workshopId} {
       allow get: if isValidId(workshopId);

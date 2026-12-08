@@ -48,7 +48,7 @@ Four seeded learning tracks, each with three Markdown theory modules linked dire
 
 ### 5. Bilingual UI & Admin Tools
 - **English / Russian UI Toggle:** Switch interface chrome and primary screens between English (default) and Russian.
-- **Admin Content Tools:** Passcode-based admin elevation for creating/editing problems and workshops (with agendas, replays, and materials), syncing starter curriculum, revealing admin-only working solutions, and manually awarding XP or badges from a predefined catalog.
+- **Admin Content Tools:** Passcode-based admin elevation for creating/editing problems and workshops (with agendas, replays, and materials), managing existing workshop sessions to edit or permanently delete them, syncing starter curriculum, revealing admin-only working solutions, and manually awarding XP or badges from a predefined catalog.
 
 ---
 

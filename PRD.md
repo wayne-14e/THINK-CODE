@@ -53,8 +53,8 @@ The following describes the checked repository, not a production deployment clai
 | Coding workspace | Monaco editor; Python, JavaScript, and C++; member starter skeletons with pseudocode guidance, an admin-only working-solution reveal, problem description, trace check, editorial, per-problem mentor Q&A, and execution results. Python and JavaScript have browser-worker fallbacks; C++ requires a configured Piston endpoint. |
 | Progress | Module completion, trace-passed and solved state, XP, streaks, submission history, and weekly/all-time leaderboard views. |
 | Member profile | Editable display name, optional GitHub/Telegram contact handles, technology stack, tags, badges, progress, solved counts, and completed tracks. Leaderboard member selection opens a public profile modal. |
-| Workshops | Upcoming workshop information, agenda, RSVP/cancel RSVP, external session link, optional replay and supporting materials, topic feedback with a required alternative suggestion, and an archive UI for past workshop resources. |
-| Admin content tools | Passcode-based admin elevation that persists for the account on that browser after a valid passcode, a composer for problems and workshops (including agenda, replay, and materials), starter-curriculum sync, and manual XP/badge awards to individual members. |
+| Workshops | Upcoming workshop information, agenda, RSVP/cancel RSVP, external session link, optional replay and supporting materials, topic feedback with a required alternative suggestion, and an archive UI for past workshop resources. Admins can edit or permanently delete any workshop, past or present. |
+| Admin content tools | Passcode-based admin elevation that persists for the account on that browser after a valid passcode, a composer for problems, a workshop publisher with an edit/delete list for existing sessions, starter-curriculum sync, and manual XP/badge awards to individual members. |
 | Community and feedback | Telegram, Discord, and feedback-form links render only when the owner configures their public environment variables; unset links are hidden rather than replaced with placeholders. |
 | Visual system | Dark-indigo canvas with electric green as the primary accent and Blurple as the secondary accent. Space Grotesk display headings (all caps), Inter interface/body text, and JetBrains Mono for code and metrics. Compact radii with darker surfaces. Animated GIFs appear full-bleed with rounded corners in the landing hero, trace-check section, and workshop showcase; see `DESIGN.md`. |
 
@@ -90,6 +90,7 @@ The following describes the checked repository, not a production deployment clai
 - Workshops are usually on Sunday around 19:00 in Uzbekistan time (UTC+5), but the community may choose another time through a Telegram poll. Use the actual time for each event rather than assuming a fixed weekly schedule.
 - Keep past sessions available with replay/video and related slides, code, notebooks, and problem materials where provided.
 - Let members express whether an upcoming topic works for them. If a member dislikes it, require a suggested topic before submitting that response. Members can update their own response; other members' suggestions are shown without contact details.
+- Let admins load any existing workshop into the publisher to change its details, resources, agenda, and upcoming status, or delete it permanently. Deletion removes the session's RSVPs and topic feedback and is confirmed in the UI. Exactly one workshop is featured as upcoming; saving a different session as upcoming unmarks the previous one.
 - Provide clear links to the Telegram and Discord communities. No general-purpose in-app chat is in scope.
 - Add the owner-provided Airtable form for feedback about the LMS and community. The form URL must come from the owner; do not invent one.
 
@@ -134,6 +135,7 @@ The following describes the checked repository, not a production deployment clai
 - Single-username profiles with stack, tags, badges, completed tracks, and a leaderboard profile modal.
 - Admin-issued XP and badges from a manual catalog.
 - Workshop agenda, replay, materials, and topic feedback with required alternative suggestions.
+- Admin workshop management: edit any existing session or permanently delete it, including past sessions and seeded starter workshops.
 - Weekly XP reset using an ISO week key while preserving all-time XP.
 
 ### Later product directions

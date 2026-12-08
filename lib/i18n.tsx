@@ -476,6 +476,28 @@ const RU: Record<string, string> = {
   'Agenda (one item per line)': 'Программа (по одному пункту в строке)',
   'Feature as the upcoming live session': 'Сделать ближайшей живой сессией',
   'Publish workshop': 'Опубликовать воркшоп',
+  'Manage workshops': 'Управление воркшопами',
+  'Load a session into the form to edit it, or delete it permanently.':
+    'Загрузите воркшоп в форму, чтобы изменить его, или удалите его навсегда.',
+  'No workshops yet.': 'Воркшопов пока нет.',
+  '{count} total': 'Всего: {count}',
+  Upcoming: 'Предстоящий',
+  Archived: 'В архиве',
+  Edit: 'Редактировать',
+  Delete: 'Удалить',
+  'Confirm delete': 'Подтвердить удаление',
+  'Delete permanently?': 'Удалить навсегда?',
+  'Deleting...': 'Удаление...',
+  'Cancel editing': 'Отменить редактирование',
+  'Save workshop changes': 'Сохранить изменения',
+  'Editing "{title}". Saving keeps the document ID {id} even if the issue number changes.':
+    'Редактирование «{title}». ID документа {id} сохранится, даже если номер выпуска изменится.',
+  'Delete workshop {issue}': 'Удалить воркшоп {issue}',
+  'Updated workshop {issue}: "{title}".': 'Воркшоп {issue}: "{title}" обновлён.',
+  'Deleted workshop {issue}: "{title}".': 'Воркшоп {issue}: "{title}" удалён.',
+  'Unable to delete workshop.': 'Не удалось удалить воркшоп.',
+  'Workshop issue {issue} already exists. Load it from Manage workshops to edit it.':
+    'Воркшоп с номером {issue} уже существует. Загрузите его в «Управлении воркшопами», чтобы изменить.',
   'Mentor or Admin permissions are required to publish problems or workshops.':
     'Для публикации задач и воркшопов нужны права ментора или администратора.',
   'Award XP and badges to members.': 'Назначайте XP и значки участникам.',
