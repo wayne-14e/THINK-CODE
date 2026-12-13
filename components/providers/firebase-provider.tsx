@@ -1399,20 +1399,58 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     if (!user || !isAdmin) {
       throw new Error('Admin permissions required.');
     }
+    const isSeededWorkshop = SEED_WORKSHOPS.some((w) => w.id === workshopId);
+
+    // Firestore does not cascade deletes, so clear attendee data explicitly.
+    for (const subcollection of ['rsvps', 'topicFeedback'] as const) {
+      let snap;
+      try {
+        snap = await getDocs(collection(db, 'workshops', workshopId, subcollection));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, `workshops/${workshopId}/${subcollection}`);
+      }
+      await Promise.all(
+        snap.docs.map(async (docSnap) => {
+          try {
+            await deleteDoc(docSnap.ref);
+          } catch (err) {
+            handleFirestoreError(
+              err,
+              OperationType.DELETE,
+              `workshops/${workshopId}/${subcollection}/${docSnap.id}`
+            );
+          }
+        })
+      );
+    }
+
     try {
-      // Firestore does not cascade deletes, so clear attendee data explicitly.
-      for (const subcollection of ['rsvps', 'topicFeedback']) {
-        const snap = await getDocs(collection(db, 'workshops', workshopId, subcollection));
-        await Promise.all(snap.docs.map((docSnap) => deleteDoc(docSnap.ref)));
-      }
       await deleteDoc(doc(db, 'workshops', workshopId));
-      const tombstoneRef = doc(db, 'workshopTombstones', workshopId);
-      const tombstoneSnap = await getDoc(tombstoneRef);
-      if (!tombstoneSnap.exists()) {
-        await setDoc(tombstoneRef, { deletedAt: serverTimestamp() });
-      }
     } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `workshops/${workshopId}`);
+      handleFirestoreError(err, OperationType.DELETE, `workshops/${workshopId}`);
+    }
+
+    const tombstoneRef = doc(db, 'workshopTombstones', workshopId);
+    let tombstoneSnap;
+    try {
+      tombstoneSnap = await getDoc(tombstoneRef);
+    } catch (err) {
+      if (!isSeededWorkshop) {
+        console.warn('Workshop tombstone lookup skipped:', err);
+        return;
+      }
+      handleFirestoreError(err, OperationType.GET, `workshopTombstones/${workshopId}`);
+    }
+    if (!tombstoneSnap.exists()) {
+      try {
+        await setDoc(tombstoneRef, { deletedAt: serverTimestamp() });
+      } catch (err) {
+        if (!isSeededWorkshop) {
+          console.warn('Workshop tombstone write skipped:', err);
+          return;
+        }
+        handleFirestoreError(err, OperationType.CREATE, `workshopTombstones/${workshopId}`);
+      }
     }
   };
 
